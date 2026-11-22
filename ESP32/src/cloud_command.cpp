@@ -442,7 +442,13 @@ static CmdHttpOut cmdHttpPost(const String &url, const String &body)
         return o;
     }
 
-    WiFiClientSecure client;
+    // HTTPClient retries partial payload writes. Bound each TLS write so a
+    // telemetry batch does not require a full-size TLS output record.
+    class CommandTlsClient : public WiFiClientSecure {
+        size_t write(const uint8_t *data, size_t size) override {
+            return WiFiClientSecure::write(data, size > 1024 ? 1024 : size);
+        }
+    } client;
     // ⚠ 与上传同一个 MVP 取舍：setInsecure() 不校验服务器证书。正式版应改为
     //   client.setCACert(ROOT_CA_PEM); 或 setFingerprint(...) 做指纹校验。
     client.setInsecure();
@@ -460,7 +466,12 @@ static CmdHttpOut cmdHttpPost(const String &url, const String &body)
     http.addHeader("Content-Type", "application/json");
 
     uint32_t t0 = millis();
-    int code = http.POST(body); // 有界阻塞：≤ 连接超时 + 响应超时
+    // Arduino HTTPClient takes String by value. The buffer overload only reads it.
+    int code = http.POST(reinterpret_cast<uint8_t *>(const_cast<char *>(body.c_str())), body.length());
+    if (code == HTTPC_ERROR_SEND_PAYLOAD_FAILED) {
+        Serial.printf("[CMD] POST write failed: bytes=%u heap=%u\n",
+                      (unsigned)body.length(), ESP.getFreeHeap());
+    }
     o.costMs = millis() - t0;
     if (code > 0)
         o.resp = http.getString();
@@ -491,7 +502,7 @@ static CmdHttpOut cmdHttpPost(const String &url, const String &body)
 // ============================================================
 //  组包
 // ============================================================
-static String buildPollBody(const CloudConfig &cfg)
+static String buildPollBody(const CloudConfig &cfg, bool includeTelemetry)
 {
     remote_status_t status;
     bool alive;
@@ -509,10 +520,12 @@ static String buildPollBody(const CloudConfig &cfg)
     char snapshot[180];
     snprintf(snapshot, sizeof(snapshot), "\",\"status\":{\"alive\":%s,\"state\":%u,\"mode\":%u,\"stage\":%u,\"online\":%u,\"fault\":%u}}", alive ? "true" : "false", status.state, status.mode, status.stage, status.online, status.fault);
     b += snapshot;
-    b.remove(b.length() - 1);
-    b += ",\"telemetry\":";
-    b += telemetryJson();
-    b += "}";
+    if (includeTelemetry) {
+        b.remove(b.length() - 1);
+        b += ",\"telemetry\":";
+        b += telemetryJson();
+        b += "}";
+    }
     return b;
 }
 
@@ -688,12 +701,14 @@ static void uploadTactileOnce()
     else Serial.printf("[TACTILE] awaiting database confirmation token=%s http=%d error=%s code=%s message=%s\n",token.c_str(),reply.code,reply.err.c_str(),jsonScalar(reply.resp,"code").c_str(),jsonScalar(reply.resp,"message").c_str());
 }
 
-static void doPollOnce()
+static void doPollOnce(bool wake)
 {
     // ---- 锁内取配置副本（cloudUploadGetConfig 内部自带互斥量）→ 锁外做网络 ----
     CloudConfig cfg = cloudUploadGetConfig();
     String url = deriveCommandUrl(cfg.url);
-    String body = buildPollBody(cfg);
+    // Command notifications and retries only need status and the command queue.
+    // Resume the rolling telemetry window on the next regular successful cycle.
+    String body = buildPollBody(cfg, !wake && s_failCount == 0 && s_cntPollOk > 0);
 
     CmdHttpOut r = cmdHttpPost(url, body); // 锁外有界阻塞（4s/6s/4s）
     if (!r.ok) {
@@ -828,10 +843,10 @@ void cloudCommandLoop()
 
     // ---- ④ 到点才 poll（固定间隔 CLOUD_CMD_POLL_MS + 失败退避）----
     const bool wake = cloudWakeTake();
-    if (!timeReached(millis(), s_nextPollMs) && (!wake || s_failCount > 0))
+    if (!timeReached(millis(), s_nextPollMs) && !wake)
         return;
     s_nextPollMs = millis() + CLOUD_CMD_POLL_MS; // 先排下一次；失败时会被退避覆盖
-    doPollOnce();
+    doPollOnce(wake);
     static bool tactileTurn=false;
     tactileTurn=!tactileTurn;
     if(tactileTurn) uploadTactileOnce();
