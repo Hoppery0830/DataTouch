@@ -1,35 +1,4 @@
-// ============================================================
-//  cloud_command.h — 云端远程命令（云函数 deviceCommand → ESP32 → STM32）
-//  ------------------------------------------------------------
-//  作用：
-//    在 core 0 的 cloudTask 里按固定间隔向云函数 deviceCommand 发
-//      {"action":"poll","token":...,"deviceId":...}
-//    取回小程序/网页下发的控制命令（白名单 arm / start / stop / reset
-//    + 运动模式 mode_press / mode_rub / mode_slide），
-//    交给主 loop 执行（改 g_state、广播 WebSocket、非 DEMO 时给 STM32 发 FRAME_CMD；
-//    模式命令只改 g_actionMode 并在非 DEMO 时发 FRAME_ACTION，**不改 g_state**），
-//    再发 {"action":"ack",...,"id":...,"result":"ok"} 回执。
-//
-//  与现有工程的关系（保守增量，不破坏任何既有功能）：
-//    · 只新增文件；protocol.h / cloud_upload.* / 配网门户 / WebSocket / UART 全部零改动；
-//    · main.cpp 只加 5 处：① include ② setup() 调 cloudCommandInit()
-//      ③ cloudTask() 里加一行 cloudCommandLoop() ④ loop() 里加一行排空命令队列
-//      ⑤ handleCommand() 增加"来源=云端"的可选参数（有默认值 → 原网页调用点不变）。
-//    · 不加任何第三方依赖（WiFiClientSecure / HTTPClient / FreeRTOS 都是 ESP32 自带）。
-//
-//  线程模型（沿用 cloud_upload.h 里 V2 的既有纪律，见该文件顶部说明）：
-//    · cloudTask(core 0)：调用 cloudCommandLoop()。HTTPS 轮询(连接 4s/TLS 6s/响应 4s)
-//      与 ack 全部在这条任务里**有界阻塞**；模块内部状态（轮询计时、失败退避、
-//      最近处理的 id 环形表、统计计数）只被这条任务读写，无需加锁。
-//    · 主 loop(core 1)：loop() 里 cloudCommandTake() 取出命令 →
-//      handleCommand(cmd, true, id) 执行 → cloudCommandAckResult(id,"ok") 投回执。
-//      **WebSocket 广播(pushState) 与 UART2 写(FRAME_CMD) 只在主 loop 做**，
-//      与既有"云任务只投队列、主 loop 才广播"的约定完全一致。
-//    · 唯一的跨线程通道是两个 FreeRTOS 队列：
-//        命令队列 s_cmdQ(云任务 → 主 loop) / 回执队列 s_ackQ(主 loop → 云任务)；
-//      配置(token/deviceId/上传URL)只在锁内取副本 → 走 cloudUploadGetConfig()
-//      （cloud_upload.cpp 内部那把互斥量），**绝不持锁做网络**。
-// ============================================================
+// WSS 任务收命令、发状态和回执；主循环去重并转 UART；cloudTask 通过 HTTPS 上传遥测和实验结果。
 #pragma once
 
 #include <Arduino.h>
@@ -119,13 +88,18 @@ struct CloudCmdMsg {
 //   队列要在主 loop 第一次 cloudCommandTake() 之前就绪。
 void cloudCommandInit();
 
-// 推进远程命令模块（内部：先发回执，再按间隔 poll 一次并应用命令）。
+// 推进 HTTPS 遥测与实验结果上传。
 // ⚠ 调用线程约定：只在 **cloudTask（core 0）** 里周期调用（与 cloudUploadLoop 同一任务，
 //   两者串行执行 → 同一时刻只有一路 TLS，栈/内存占用与既有上传完全一致）。
 void cloudCommandLoop();
 
 // 主 loop 调用：非阻塞取出至多一条待执行命令。返回 true = out 有效。
 bool cloudCommandTake(CloudCmdMsg &out);
+String cloudCommandReadyMessage();
+String cloudCommandStatusMessage();
+String cloudCommandNextReceipt();
+void cloudCommandStored(const String &confirmation);
+bool cloudCommandQueueFrame(const uint8_t *data, size_t length);
 
 // 主 loop 调用：把一条执行结果投进回执队列（非阻塞、线程安全；队列满丢最旧）。
 // result 约定："ok" / "unknown" / "expired"（字符串会写进 ack 的 result 字段）。

@@ -56,7 +56,7 @@ const COLLECTION = "commands";
 //      请求 sign = HMAC_SHA256(derivedKey, deviceId|action|ts|nonce|bodyHash)，
 //      云端只存 devices.secretHash，并校验 |now-ts| <= 300s 与 nonce 防重放。
 // ------------------------------------------------------------
-const SHARED_TOKEN = "REPLACE_ME";
+const SHARED_TOKEN = process.env.DEVICE_CLOUD_TOKEN || "REPLACE_ME";
 
 /**
  * ★ 命令白名单 —— 安全核心
@@ -218,7 +218,7 @@ exports.main = async (event, context) => {
     // ==========================================================
     // action = poll：设备轮询拉取待执行命令
     // ==========================================================
-    if (action === "poll") {
+    if (["poll","dispatch","status","telemetry"].includes(action)) {
       // Live status is separate from command history; no sensor/score records are fabricated.
       if (payload.status && /^[A-Za-z0-9_-]{1,64}$/.test(deviceId)) {
         const st = payload.status;
@@ -243,6 +243,7 @@ exports.main = async (event, context) => {
         } catch(e) { telemetryError = e.message || "device_telemetry write failed"; }
         if (telemetryError) console.warn("[telemetry]",telemetryError);
       }
+      if (action === "status") return {ok:true};
       // Missing final receipt is an unknown outcome, never a reason to replay START.
       await db.collection(COLLECTION).where({deviceId, state: _.in(["sent","accepted"]),
         sentAt: _.lt(new Date(now.getTime()-200000))}).update({data:{state:"unknown",result:"timeout",doneAt:now}});
@@ -265,6 +266,8 @@ exports.main = async (event, context) => {
         // 过期清理失败不阻断本次下发（例如个别历史文档 expiresAt 类型异常）
         console.warn("[deviceCommand] 过期清理失败（忽略，继续取命令）：", e);
       }
+
+      if (action === "telemetry") return {ok:true,telemetryError};
 
       // ---- 2.2 取未过期的 pending，按 createdAt 升序（先来先执行），最多 MAX_BATCH 条 ----
       const priority = await db.collection(COLLECTION).where({deviceId,state:"pending",
@@ -352,11 +355,19 @@ exports.main = async (event, context) => {
         result === "cancelled" ? "cancelled" : result === "timeout" ? "unknown" : "failed";
       const data = {state,result};
       if (state === "accepted") data.acceptedAt=now; else data.doneAt=now;
-      const upd = await db
+      let upd = await db
         .collection(COLLECTION)
         .where({ _id: id, deviceId, state: _.in(["sent","accepted"]) })
         .update({ data });
 
+      // A mode delivered over WSS can finish before the first HTTPS poll.
+      if (!upd.stats?.updated) {
+        upd = await db.collection(COLLECTION).where({_id:id, deviceId, state:"pending",
+          cmd:_.in(["mode_press","mode_rub","mode_slide"])}).update({data});
+        // A concurrent poll may have claimed it between the two updates.
+        if (!upd.stats?.updated)
+          upd = await db.collection(COLLECTION).where({_id:id,deviceId,state:_.in(["sent","accepted"])}).update({data});
+      }
       const updated = (upd && upd.stats && upd.stats.updated) || 0;
       if (!updated) {
         // 记录不存在，或存在但不属于这个 deviceId
@@ -382,3 +393,4 @@ exports.main = async (event, context) => {
     return fail(5000, "数据库操作失败：" + msg);
   }
 };
+
