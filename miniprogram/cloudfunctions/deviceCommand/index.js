@@ -352,11 +352,19 @@ exports.main = async (event, context) => {
         result === "cancelled" ? "cancelled" : result === "timeout" ? "unknown" : "failed";
       const data = {state,result};
       if (state === "accepted") data.acceptedAt=now; else data.doneAt=now;
-      const upd = await db
+      let upd = await db
         .collection(COLLECTION)
         .where({ _id: id, deviceId, state: _.in(["sent","accepted"]) })
         .update({ data });
 
+      // A mode delivered over WSS can finish before the first HTTPS poll.
+      if (!upd.stats?.updated) {
+        upd = await db.collection(COLLECTION).where({_id:id, deviceId, state:"pending",
+          cmd:_.in(["mode_press","mode_rub","mode_slide"])}).update({data});
+        // A concurrent poll may have claimed it between the two updates.
+        if (!upd.stats?.updated)
+          upd = await db.collection(COLLECTION).where({_id:id,deviceId,state:_.in(["sent","accepted"])}).update({data});
+      }
       const updated = (upd && upd.stats && upd.stats.updated) || 0;
       if (!updated) {
         // 记录不存在，或存在但不属于这个 deviceId

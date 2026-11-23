@@ -31,7 +31,19 @@ test('only the matching device receives an authenticated wake; offline devices f
   const message = once(device, 'message');
   assert.equal(await notify(), 204);
   assert.equal((await message)[0].toString(), 'wake');
-  device.close();
-  await once(device, 'close');
+  const modern = new WebSocket('ws://' + host + '/device', {headers:{
+    ...headers(deviceKey, deviceId), 'X-Mode-Push':'1'
+  }});
+  t.after(() => modern.terminate());
+  await once(modern, 'open');
+  const frame = 'mode_slide ' + 'a'.repeat(32) + ' ' + (Date.now()+60000);
+  const pushed = once(modern, 'message');
+  const postMode = value => fetch('http://' + host + '/notify', {method:'POST',
+    headers:{...headers(notifyKey, deviceId),'X-Mode-Command':value}});
+  assert.equal((await postMode(frame)).status,204);
+  assert.equal((await pushed)[0].toString(),frame);
+  assert.equal((await postMode(frame.replace('mode_slide','start'))).status,400);
+  modern.close();
+  await once(modern, 'close');
   assert.equal(await notify(), 404);
 });

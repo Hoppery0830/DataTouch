@@ -1,4 +1,5 @@
 #include "cloud_wake.h"
+#include "cloud_command.h"
 #include "cloud_upload.h"
 #include <WebSocketsClient.h>
 #include <WiFi.h>
@@ -19,6 +20,8 @@ void socketEvent(WStype_t type, uint8_t *data, size_t length) {
     if (type == WStype_CONNECTED) Serial.println("[WAKE] WSS connected");
     if (type == WStype_DISCONNECTED) Serial.println("[WAKE] WSS disconnected");
     if (type == WStype_TEXT && length == 4 && memcmp(data, "wake", 4) == 0) {
+        pending.store(true);
+    } else if (type == WStype_TEXT && !cloudCommandQueueModeFrame(data, length)) {
         pending.store(true);
     }
 }
@@ -57,7 +60,7 @@ void listenForWake(void *) {
                 // WebSocketsClient stores this pointer for the later TLS
                 // handshake. Keep the header in a String with task lifetime.
                 static String deviceHeader;
-                deviceHeader = String("X-Device-Id: ") + id;
+                deviceHeader = String("X-Device-Id: ") + id + "\r\nX-Mode-Push: 1";
                 client.setExtraHeaders(deviceHeader.c_str());
                 client.onEvent(socketEvent);
                 client.setReconnectInterval(5000);

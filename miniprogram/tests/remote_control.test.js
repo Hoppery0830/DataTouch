@@ -18,6 +18,7 @@ const db={command:ops,collection:query,serverDate:()=>new Date()};
 const cloud={init(){},DYNAMIC_CURRENT_ENV:'test',database:()=>db,getWXContext:()=>({OPENID:'test-user'})};
 const wakeIds = [];
 function handler(name){const module={exports:{}};const context={exports:module.exports,require:n=>{if(n==='./wake')return {notifyDevice:async deviceId=>{const doc=store.commands.at(-1);assert.equal(doc.deviceId,deviceId);assert.equal(doc.state,'pending');wakeIds.push(doc._id);}};if(n==='./tactile')return require('../cloudfunctions/deviceCommand/tactile');if(n==='./visual')return require('../cloudfunctions/deviceCommand/visual');if(n==='./telemetry.js')return require('../cloudfunctions/deviceCommand/telemetry.js');assert.equal(n,'wx-server-sdk');return cloud;},console:{log(){},warn(){},error(){}},Date};
+ context.process = {env:{}};
  vm.runInNewContext(fs.readFileSync(path.join(root,'cloudfunctions',name,'index.js'),'utf8'),context);return context.exports.main;}
 const send=handler('sendCommand'),device=handler('deviceCommand');
 const poll=(extra={})=>device({action:'poll',token:'REPLACE_ME',deviceId:'dev',...extra});
@@ -34,6 +35,11 @@ const ack=(id,result,deviceId='dev')=>device({action:'ack',token:'REPLACE_ME',de
  assert.equal((await send({action:'visualResults',deviceId:'dev',offset:-1})).ok,false);
 
  assert.equal((await send({deviceId:'dev',cmd:'unsafe'})).ok,false);
+ const direct=await send({deviceId:'dev',cmd:'mode_slide'});
+ assert((await ack(direct.id,'ok')).ok);
+ assert.equal(store.commands.at(-1).state,'done');
+ assert.equal((await poll()).commands.length,0);
+ store.commands=[];wakeIds.length=0;
  assert.equal((await device({action:'poll',deviceId:'dev',token:'wrong'})).ok,false);
  for(const cmd of ['mode_press','arm','start','arm','start'])assert((await send({deviceId:'dev',cmd})).ok);
  assert.deepEqual(wakeIds,store.commands.map(doc=>doc._id));

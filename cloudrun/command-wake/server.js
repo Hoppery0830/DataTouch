@@ -27,7 +27,10 @@ function createService({ deviceId, deviceKey, notifyKey }) {
     if (req.headers['x-device-id'] !== deviceId || device?.readyState !== WebSocket.OPEN) {
       return res.writeHead(404).end();
     }
-    device.send('wake', err => res.writeHead(err ? 503 : 204).end());
+    const command = req.headers['x-mode-command'];
+    if (command && !/^mode_(press|rub|slide) [a-f0-9]{24,32} [0-9]{13}$/.test(command))
+      return res.writeHead(400).end();
+    device.send(device.modePush && command ? command : 'wake', err => res.writeHead(err ? 503 : 204).end());
   });
 
   server.on('upgrade', (req, socket, head) => {
@@ -40,6 +43,7 @@ function createService({ deviceId, deviceKey, notifyKey }) {
     ws.handleUpgrade(req, socket, head, client => {
       device?.terminate();
       device = client;
+      client.modePush = req.headers['x-mode-push'] === '1';
       client.on('error', () => client.terminate());
       client.on('close', () => { if (device === client) device = undefined; });
       // Only the authenticated cloud function can generate wake notifications.

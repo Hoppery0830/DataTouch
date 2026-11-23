@@ -126,6 +126,7 @@ void cloudCommandLoop();
 
 // 主 loop 调用：非阻塞取出至多一条待执行命令。返回 true = out 有效。
 bool cloudCommandTake(CloudCmdMsg &out);
+bool cloudCommandQueueModeFrame(const uint8_t *data, size_t length);
 
 // 主 loop 调用：把一条执行结果投进回执队列（非阻塞、线程安全；队列满丢最旧）。
 // result 约定："ok" / "unknown" / "expired"（字符串会写进 ack 的 result 字段）。

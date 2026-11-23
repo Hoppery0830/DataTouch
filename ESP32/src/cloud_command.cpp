@@ -84,6 +84,7 @@ struct RawCmd {
     bool hasTs; // 响应里是否带时间戳
     uint64_t ts; // 原始时间戳（可能是秒或毫秒，判断时再归一化）
 };
+QueueHandle_t pushedModes = nullptr;
 
 // ============================================================
 //  小工具（与 cloud_upload.cpp 同风格；static/匿名命名空间 → 不产生符号冲突）
@@ -411,8 +412,8 @@ static bool cmdIsExpired(const RawCmd &c)
     uint64_t now = cloudUploadNowMs();
     if (now == 0)
         return false;
-    if (ts > now + 5000ULL)
-        return false; // 未来时间（时钟漂移）→ 不当过期
+    if (ts >= now)
+        return false; // 云端时钟略快时，避免无符号年龄减法下溢
     return (now - ts) > (uint64_t)CLOUD_CMD_MAX_AGE_MS;
 }
 
@@ -773,6 +774,26 @@ static void statTick()
 //  对外接口实现
 // ============================================================
 
+bool cloudCommandQueueModeFrame(const uint8_t *data, size_t length)
+{
+    if (!pushedModes || !cloudCommandEnabled() || length >= 64 || !length ||
+        memchr(data, 0, length)) return false;
+    char frame[64];
+    memcpy(frame, data, length);
+    frame[length] = 0;
+    RawCmd c{};
+    char expiry[14], extra;
+    if (sscanf(frame, "%11s %39s %13[0-9]%c", c.cmd, c.id, expiry, &extra) != 3 ||
+        strlen(expiry) != 13 || strlen(c.id) < 24 || strlen(c.id) > 32 ||
+        strspn(c.id,"0123456789abcdef") != strlen(c.id) ||
+        (strcmp(c.cmd,"mode_press") && strcmp(c.cmd,"mode_rub") && strcmp(c.cmd,"mode_slide"))) return false;
+    const uint64_t deadline = strtoull(expiry, nullptr, 10);
+    if (!cloudUploadTimeSynced() || deadline < 60000ULL) return false;
+    c.ts = deadline - 60000ULL;
+    c.hasTs = true;
+    return xQueueSend(pushedModes, &c, 0) == pdTRUE;
+}
+
 void cloudCommandInit()
 {
     // ---- 队列/锁先建好（必须在 cloudTask 启动之前、主 loop 第一次 Take 之前）----
@@ -780,6 +801,8 @@ void cloudCommandInit()
         s_mtx = xSemaphoreCreateMutex();
     if (!s_cmdQ)
         s_cmdQ = xQueueCreate(CLOUD_CMD_QUEUE_LEN, sizeof(CloudCmdMsg));
+    if (!pushedModes)
+        pushedModes = xQueueCreate(CLOUD_CMD_QUEUE_LEN, sizeof(RawCmd));
     if (!s_ackQ)
         s_ackQ = xQueueCreate(CLOUD_CMD_ACKQ_LEN, sizeof(AckMsg));
 
@@ -835,6 +858,13 @@ void cloudCommandLoop()
 
     // ---- ② 先发回执：主 loop 已执行的命令，尽快 ack 回云端（云端据此把该命令标 done）----
     //      开关关闭时也照发：关的是"远程控制"，不是"已执行命令的结果回传"。
+    RawCmd pushed{};
+    while (pushedModes && xQueueReceive(pushedModes, &pushed, 0) == pdTRUE) {
+        if (cloudCommandEnabled()) {
+            Serial.printf("[CMD] WSS mode %s id=%s\n", pushed.cmd, pushed.id);
+            handleOneCommand(pushed);
+        }
+    }
     drainAckQueue();
 
     // ---- ③ 开关关闭：连 poll 都不发（设备侧彻底没有远程控制面）----
