@@ -887,8 +887,8 @@ static void cloudTask(void *arg) {
   const uint32_t t0 = millis();
   bool stackReported = false;
   for (;;) {
-    cloudUploadLoop();                        // 内部有界阻塞(HTTPS ≤ 约 6~20s), 也含退避/队列推进
     cloudCommandLoop();                       // 云端远程命令: 先补发 ack, 再按 2s 间隔 poll 一次
+    cloudUploadLoop();                        // 实验上传排在命令和回执之后
                                               // (同一任务内串行 → 同一时刻只有一路 TLS)
     // 开机 60s 后报一次"栈余量最低水位": 用于现场确认 10KB 栈对 TLS 握手够用
     // ⚠ ESP-IDF 的 uxTaskGetStackHighWaterMark() 返回单位是 **字节**(不是 vanilla FreeRTOS 的字),

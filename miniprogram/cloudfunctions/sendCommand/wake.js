@@ -27,7 +27,7 @@ async function notifyDevice(deviceId, cmd, id, expiresAt) {
       request.end();
     });
   } catch (err) {
-    console.warn('[sendCommand] Wake unavailable; polling will deliver:', err.code || err.message);
+    console.warn('[sendCommand] Wake unavailable; command remains queued:', err.code || err.message);
   }
 }
 

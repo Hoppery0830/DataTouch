@@ -35,6 +35,15 @@ const ack=(id,result,deviceId='dev')=>device({action:'ack',token:'REPLACE_ME',de
  assert.equal((await send({action:'visualResults',deviceId:'dev',offset:-1})).ok,false);
 
  assert.equal((await send({deviceId:'dev',cmd:'unsafe'})).ok,false);
+ const queued=await send({deviceId:'dev',cmd:'arm'});
+ for(const action of ['telemetry','status']){
+   const res=await device({action,token:'REPLACE_ME',deviceId:'dev'});
+   assert(res.ok && !res.commands);
+   assert.equal(store.commands.at(-1).state,'pending');
+ }
+ const delivery=await device({action:'dispatch',token:'REPLACE_ME',deviceId:'dev'});
+ assert.equal(delivery.commands[0].id,queued.id);
+ assert((await ack(queued.id,'ok')).ok);
  const direct=await send({deviceId:'dev',cmd:'mode_slide'});
  assert((await ack(direct.id,'ok')).ok);
  assert.equal(store.commands.at(-1).state,'done');

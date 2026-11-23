@@ -14,15 +14,20 @@
 #endif
 
 namespace {
-std::atomic<bool> pending{false};
+bool connected = false;
+bool announce = false;
 
 void socketEvent(WStype_t type, uint8_t *data, size_t length) {
-    if (type == WStype_CONNECTED) Serial.println("[WAKE] WSS connected");
-    if (type == WStype_DISCONNECTED) Serial.println("[WAKE] WSS disconnected");
-    if (type == WStype_TEXT && length == 4 && memcmp(data, "wake", 4) == 0) {
-        pending.store(true);
-    } else if (type == WStype_TEXT && !cloudCommandQueueModeFrame(data, length)) {
-        pending.store(true);
+    if (type == WStype_CONNECTED || type == WStype_DISCONNECTED) {
+        connected = type == WStype_CONNECTED;
+        announce = connected;
+        Serial.printf("[WAKE] WSS %s\n", connected ? "connected" : "disconnected");
+    } else if (type == WStype_TEXT && length < 96) {
+        if (length > 7 && memcmp(data,"stored ",7) == 0) {
+            String reply;
+            reply.concat((const char *)data, length);
+            cloudCommandStored(reply);
+        } else cloudCommandQueueFrame(data,length);
     }
 }
 
@@ -31,8 +36,10 @@ void listenForWake(void *) {
     String currentId;
     uint32_t nextConfigCheck = 0;
     bool configured = false;
+    String lastStatus;
+    uint32_t nextStatus = 0, nextCheck = 0;
     for (;;) {
-        if (WiFi.status() != WL_CONNECTED || std::time(nullptr) < 1700000000) {
+        if (!cloudCommandEnabled() || WiFi.status() != WL_CONNECTED || std::time(nullptr) < 1700000000) {
             if (configured) client.disconnect();
             configured = false;
             vTaskDelay(pdMS_TO_TICKS(500));
@@ -60,7 +67,7 @@ void listenForWake(void *) {
                 // WebSocketsClient stores this pointer for the later TLS
                 // handshake. Keep the header in a String with task lifetime.
                 static String deviceHeader;
-                deviceHeader = String("X-Device-Id: ") + id + "\r\nX-Mode-Push: 1";
+                deviceHeader = String("X-Device-Id: ") + id + "\r\nX-Control-Version: 2";
                 client.setExtraHeaders(deviceHeader.c_str());
                 client.onEvent(socketEvent);
                 client.setReconnectInterval(5000);
@@ -69,6 +76,26 @@ void listenForWake(void *) {
             }
         }
         client.loop();
+        if (connected) {
+            if (announce) {
+                String ready = cloudCommandReadyMessage();
+                if (!client.sendTXT(ready)) { client.disconnect(); continue; }
+                announce = false;
+                lastStatus = "";
+                nextCheck = millis();
+            }
+            String receipt = cloudCommandNextReceipt();
+            if (receipt.length()) client.sendTXT(receipt);
+            uint32_t now = millis();
+            if ((int32_t)(now-nextCheck) >= 0) {
+                nextCheck = now + 200;
+                String status = cloudCommandStatusMessage();
+                if ((status != lastStatus || (int32_t)(now-nextStatus) >= 0) && client.sendTXT(status)) {
+                    lastStatus = status;
+                    nextStatus = now + 5000;
+                }
+            }
+        }
         vTaskDelay(pdMS_TO_TICKS(20));
     }
 }
@@ -76,16 +103,12 @@ void listenForWake(void *) {
 
 void cloudWakeInit() {
     if (!strlen(WAKE_HOST) || strlen(WAKE_DEVICE_KEY) != 64 || !strlen(WAKE_CA_PEM)) {
-        Serial.println("[WAKE] WSS not configured; using HTTPS polling");
+        Serial.println("[WAKE] WSS not configured; control unavailable");
         return;
     }
     // Keep this task isolated from the main cloud task while the WebSocket TLS
     // client performs its handshake.
     if (xTaskCreatePinnedToCore(listenForWake, "cloudWake", 16384, nullptr, 1, nullptr, 0) != pdPASS) {
-        Serial.println("[WAKE] Could not create task; using HTTPS polling");
+        Serial.println("[WAKE] Could not create task; control unavailable");
     }
-}
-
-bool cloudWakeTake() {
-    return pending.exchange(false);
 }

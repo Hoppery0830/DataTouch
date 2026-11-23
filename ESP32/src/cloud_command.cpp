@@ -1,31 +1,16 @@
 /**
  * @file cloud_command.cpp
- * @brief 轮询云端设备命令并回传 STM32 状态与执行结果。
+ * @brief 通过 WSS 接收命令和回传 STM32 状态、结果，通过 HTTPS 上传遥测。
  */
 #include "telemetry.h"
 #include "visual_result.h"
 #include "tactile_result.h"
-// ============================================================
-//  cloud_command.cpp — 云端远程命令（HTTPS 轮询 → ESP32 → STM32）实现
-//  ------------------------------------------------------------
-//  · 轮询：每 CLOUD_CMD_POLL_MS(默认 2s) 一次 action=poll 的 HTTPS POST；
-//          失败按 2s→4s→8s→16s→30s 退避（成功清零），离线只提示一次不刷屏。
-//  · 应用：白名单 arm/start/stop/reset（+ 运动模式 mode_press/mode_rub/mode_slide）→ 投进
-//          FreeRTOS 队列，由**主 loop** 执行（复用 main.cpp 既有的 handleCommand 等价逻辑：
-//          改 g_state/选模式 + pushState/pushActionMode 广播 + 非 DEMO 时给 STM32 发
-//          FRAME_CMD/FRAME_ACTION；模式命令**不改 g_state**）。
-//  · 回执：主 loop 执行完把结果投回执队列，云任务发 action=ack（result=ok/unknown/expired）。
-//  · 安全：只认 4 个白名单命令；同一 id 只执行一次（环形去重表）；
-//          本地 60s 过期兜底（仅当响应带 ts/createdAt 且本地时钟已同步时判断）；
-//          CLOUD_CMD_ENABLE=0 时连 poll 都不发。
-//  · 并发：见 cloud_command.h 顶部说明。临界区只碰 RAM（微秒级），
-//          **绝不持锁做网络**；配置走 cloudUploadGetConfig() 的既有互斥量取副本。
-// ============================================================
 #include "cloud_command.h"
 #include "cloud_wake.h"
 
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
+#include <atomic>
 #include <stdlib.h> // strtoull
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
@@ -42,7 +27,7 @@ namespace
 
 // ---- 线程通道 ----
 SemaphoreHandle_t s_mtx = nullptr; // 只保护 s_enabled（可能被非云任务线程读写）
-QueueHandle_t s_cmdQ = nullptr; // 云任务 → 主 loop：待执行命令
+QueueHandle_t s_cmdQ = nullptr; // WSS / HTTP → 主 loop：待执行命令
 QueueHandle_t s_ackQ = nullptr; // 主 loop → 云任务：待发回执
 
 // ---- 运行期开关 ----
@@ -53,7 +38,7 @@ uint32_t s_nextPollMs = 0; // 下一次允许轮询的时刻（millis）
 uint32_t s_failCount = 0; // 连续失败次数（决定退避档位）
 bool s_offlineLogged = false; // 离线提示只打一次，避免刷屏
 
-// ---- 去重表：最近处理过的命令 id（环形；只被 cloudTask 读写）----
+// ---- 去重表：最近处理过的命令 id（环形；只被主 loop 读写）----
 char s_recent[CLOUD_CMD_RECENT_LEN][CLOUD_CMD_ID_LEN] = {};
 uint8_t s_recentHead = 0;
 char s_recentResult[CLOUD_CMD_RECENT_LEN][CLOUD_CMD_RESULT_LEN] = {};
@@ -62,29 +47,29 @@ bool s_motorAlive = false;
 uint32_t s_motorUpdated = 0;
 
 // ---- 统计（只被 cloudTask 写；便于现场自检，有活动时每 60s 打一行）----
-uint32_t s_cntApplied = 0, s_cntUnknown = 0, s_cntDup = 0, s_cntExpired = 0;
-uint32_t s_cntAckOk = 0, s_cntAckFail = 0;
+std::atomic<uint32_t> s_cntApplied{0}, s_cntUnknown{0}, s_cntDup{0}, s_cntExpired{0};
+std::atomic<uint32_t> s_cntAckOk{0};
 uint32_t s_cntPollOk = 0, s_cntPollFail = 0;
 uint32_t s_statLogMs = 0;
-bool s_statDirty = false;
+std::atomic<bool> s_statDirty{false};
 
 // 回执消息（POD，供 FreeRTOS 队列按值拷贝）
-// fromLoop = 这条回执是"主 loop 执行完"投回来的（用于统计"真正执行的条数"；
-//            云任务自己投的 unknown/expired/重复 回执为 0）
 struct AckMsg {
+    uint32_t queuedMs;
     char id[CLOUD_CMD_ID_LEN];
     char result[CLOUD_CMD_RESULT_LEN];
-    uint8_t fromLoop;
 };
 
 // 解析出来的一条原始命令（应用前还可能被过期/去重拦掉）
 struct RawCmd {
     char id[CLOUD_CMD_ID_LEN];
     char cmd[CLOUD_CMD_NAME_LEN];
+    bool viaWss;
+    uint32_t receivedMs;
     bool hasTs; // 响应里是否带时间戳
     uint64_t ts; // 原始时间戳（可能是秒或毫秒，判断时再归一化）
 };
-QueueHandle_t pushedModes = nullptr;
+
 
 // ============================================================
 //  小工具（与 cloud_upload.cpp 同风格；static/匿名命名空间 → 不产生符号冲突）
@@ -293,61 +278,6 @@ static String jsonScalar(const String &s, const char *key, int from = 0)
 }
 
 // ============================================================
-//  命令解析
-//  ------------------------------------------------------------
-//  兼容两种响应形态（`commands` 这个 key 只要能找到、后面紧跟数组即可）：
-//    ① {"ok":true,"commands":[{"id":"...","cmd":"..."}],"serverTime":...}
-//    ② {"code":0,"data":{"commands":[...]}}
-//  id 支持字符串（Mongo _id）与裸数字两种写法；额外认 ts / createdAt 作为可选时间戳。
-// ============================================================
-static int parseCommands(const String &resp, RawCmd *out, int maxN)
-{
-    int kp = 0;
-    if (!jsonFindKey(resp, "commands", 0, kp))
-        return 0;
-    if (kp >= (int)resp.length() || resp[kp] != '[')
-        return 0; // "commands":null / 不是数组
-    int end = resp.indexOf(']', (unsigned int)kp);
-    if (end < 0)
-        end = (int)resp.length(); // 容错：截断的响应也只解析已到达部分
-
-    int n = 0;
-    int pos = kp + 1;
-    while (n < maxN && pos < end) {
-        int ob = resp.indexOf('{', (unsigned int)pos);
-        if (ob < 0 || ob >= end)
-            break;
-        int oe = resp.indexOf('}', (unsigned int)ob);
-        if (oe < 0)
-            break;
-        String obj = resp.substring(ob, oe + 1);
-        pos = oe + 1;
-
-        String id = jsonScalar(obj, "id");
-        String cmd = jsonScalar(obj, "cmd");
-        if (id.length() == 0 && cmd.length() == 0)
-            continue; // 空对象/异常元素，跳过
-
-        copyTrunc(out[n].id, sizeof(out[n].id), id);
-        copyTrunc(out[n].cmd, sizeof(out[n].cmd), cmd);
-        out[n].hasTs = false;
-        out[n].ts = 0;
-        String ts = jsonScalar(obj, "ts");
-        if (ts.length() == 0)
-            ts = jsonScalar(obj, "createdAt");
-        if (ts.length() > 0) {
-            uint64_t v = strtoull(ts.c_str(), nullptr, 10);
-            if (v > 0) {
-                out[n].hasTs = true;
-                out[n].ts = v;
-            }
-        }
-        n++;
-    }
-    return n;
-}
-
-// ============================================================
 //  白名单 / 去重 / 过期
 // ============================================================
 
@@ -361,34 +291,22 @@ static const char *const kWhitelist[] = {
     "mode_press", "mode_rub", "mode_slide"
 };
 
-bool cloudCommandIsWhitelisted(const char *cmd)
-{
-    if (!cmd || !*cmd)
-        return false;
-    for (size_t i = 0; i < sizeof(kWhitelist) / sizeof(kWhitelist[0]); i++) {
-        if (strcmp(cmd, kWhitelist[i]) == 0)
-            return true;
-    }
-    return false;
-}
+
 
 // 是否最近处理过（同一 id 只执行一次；云端重投时只补 ack）
-static bool recentContains(const char *id)
+static int recentIndex(const char *id)
 {
-    if (!id || !*id)
-        return false;
-    for (int i = 0; i < CLOUD_CMD_RECENT_LEN; i++) {
+    for (int i = 0; i < CLOUD_CMD_RECENT_LEN; ++i)
         if (s_recent[i][0] && strcmp(s_recent[i], id) == 0)
-            return true;
-    }
-    return false;
+            return i;
+    return -1;
 }
 
 static void recentAdd(const char *id)
 {
     if (!id || !*id)
         return;
-    copyTrunc(s_recent[s_recentHead], sizeof(s_recent[s_recentHead]), String(id));
+    strlcpy(s_recent[s_recentHead], id, sizeof(s_recent[s_recentHead]));
     s_recentResult[s_recentHead][0] = 0;
     s_recentHead = (uint8_t)((s_recentHead + 1) % CLOUD_CMD_RECENT_LEN);
 }
@@ -418,7 +336,7 @@ static bool cmdIsExpired(const RawCmd &c)
 }
 
 // ============================================================
-//  HTTPS POST（与上传模块同结构，但用更短的超时；每次新建连接，不复用）
+//  HTTPS POST（云任务独占；同一命令地址复用长连接）
 //  [不持锁] 调用方保证：传进来的是配置副本，且此时没有任何锁
 // ============================================================
 struct CmdHttpOut {
@@ -449,16 +367,23 @@ static CmdHttpOut cmdHttpPost(const String &url, const String &body)
         size_t write(const uint8_t *data, size_t size) override {
             return WiFiClientSecure::write(data, size > 1024 ? 1024 : size);
         }
-    } client;
+    };
+    // Reuse the cloud task connection for telemetry and experiment uploads.
+    static CommandTlsClient client;
+    static HTTPClient http;
+    static String previousUrl;
+    if (url != previousUrl) {
+        client.stop();
+        previousUrl = url;
+    }
     // ⚠ 与上传同一个 MVP 取舍：setInsecure() 不校验服务器证书。正式版应改为
     //   client.setCACert(ROOT_CA_PEM); 或 setFingerprint(...) 做指纹校验。
     client.setInsecure();
     client.setHandshakeTimeout(CLOUD_CMD_TLS_HANDSHAKE_TIMEOUT_S); // 单位: 秒
 
-    HTTPClient http;
     http.setConnectTimeout(CLOUD_CMD_CONNECT_TIMEOUT_MS); // 单位: 毫秒
     http.setTimeout(CLOUD_CMD_RESPONSE_TIMEOUT_MS); // 单位: 毫秒
-    http.setReuse(false);
+    http.setReuse(true);
 
     if (!http.begin(client, url)) {
         o.err = "http.begin 失败(URL 无效?)";
@@ -473,11 +398,20 @@ static CmdHttpOut cmdHttpPost(const String &url, const String &body)
         Serial.printf("[CMD] POST write failed: bytes=%u heap=%u\n",
                       (unsigned)body.length(), ESP.getFreeHeap());
     }
-    o.costMs = millis() - t0;
     if (code > 0)
         o.resp = http.getString();
+    // Discard failed or partially consumed connections before the next POST.
+    const bool incomplete = code > 0 && (o.resp.isEmpty() ||
+        (http.getSize() >= 0 && o.resp.length() != (size_t)http.getSize()));
+    if (code <= 0 || incomplete)
+        client.stop();
     http.end();
+    o.costMs = millis() - t0;
     o.code = code;
+    if (incomplete) {
+        o.err = "incomplete HTTP response";
+        return o;
+    }
 
     if (code <= 0) {
         o.err = String("网络或超时(HTTPClient=") + code + ")";
@@ -503,7 +437,7 @@ static CmdHttpOut cmdHttpPost(const String &url, const String &body)
 // ============================================================
 //  组包
 // ============================================================
-static String buildPollBody(const CloudConfig &cfg, bool includeTelemetry)
+static String statusMessage()
 {
     remote_status_t status;
     bool alive;
@@ -514,50 +448,9 @@ static String buildPollBody(const CloudConfig &cfg, bool includeTelemetry)
     updated = s_motorUpdated;
     xSemaphoreGive(s_mtx);
     alive = alive && millis() - updated < 2000;
-    String b = "{\"action\":\"poll\",\"token\":\"";
-    b += jsonEsc(cfg.token.c_str());
-    b += "\",\"deviceId\":\"";
-    b += jsonEsc(cfg.deviceId.c_str());
     char snapshot[180];
-    snprintf(snapshot, sizeof(snapshot), "\",\"status\":{\"alive\":%s,\"state\":%u,\"mode\":%u,\"stage\":%u,\"online\":%u,\"fault\":%u}}", alive ? "true" : "false", status.state, status.mode, status.stage, status.online, status.fault);
-    b += snapshot;
-    if (includeTelemetry) {
-        b.remove(b.length() - 1);
-        b += ",\"telemetry\":";
-        b += telemetryJson();
-        b += "}";
-    }
-    return b;
-}
-
-static String buildAckBody(const CloudConfig &cfg, const char *id, const char *result)
-{
-    String b;
-    b.reserve(220);
-    b += "{\"action\":\"ack\",\"token\":\"";
-    b += jsonEsc(cfg.token.c_str());
-    b += "\",\"deviceId\":\"";
-    b += jsonEsc(cfg.deviceId.c_str());
-    b += "\",\"id\":\"";
-    b += jsonEsc(id ? id : "");
-    b += "\",\"result\":\"";
-    b += jsonEsc(result ? result : "ok");
-    b += "\"}";
-    return b;
-}
-
-// 轮询失败退避：2s→4s→8s→16s→30s(封顶)
-static uint32_t pollBackoffFor(uint32_t fails)
-{
-    if (fails == 0)
-        return 0;
-    uint32_t wait = (uint32_t)CLOUD_CMD_POLL_MS;
-    for (uint32_t i = 1; i < fails && wait < (uint32_t)CLOUD_CMD_MAX_BACKOFF_MS; i++) {
-        wait *= 2;
-        if (wait > (uint32_t)CLOUD_CMD_MAX_BACKOFF_MS)
-            break;
-    }
-    return wait > (uint32_t)CLOUD_CMD_MAX_BACKOFF_MS ? (uint32_t)CLOUD_CMD_MAX_BACKOFF_MS : wait;
+    snprintf(snapshot, sizeof(snapshot), "{\"action\":\"status\",\"status\":{\"alive\":%s,\"state\":%u,\"mode\":%u,\"stage\":%u,\"online\":%u,\"fault\":%u}}", alive ? "true" : "false", status.state, status.mode, status.stage, status.online, status.fault);
+    return String(snapshot);
 }
 
 // ============================================================
@@ -565,8 +458,7 @@ static uint32_t pollBackoffFor(uint32_t fails)
 // ============================================================
 
 // [线程安全] 可从任意线程调用：只做 xQueueSend（非阻塞）
-// fromLoop=true 表示这条回执来自主 loop 的命令执行路径（cloudCommandAckResult）
-static void ackQueuePush(const char *id, const char *result, bool fromLoop)
+static void ackQueuePush(const char *id, const char *result)
 {
     if (!id || !*id) { // 没有 id 就没法回执，只提示
         Serial.println("[CMD] ! ack 缺少 id，已跳过（不影响本地命令执行）");
@@ -578,9 +470,9 @@ static void ackQueuePush(const char *id, const char *result, bool fromLoop)
     }
 
     AckMsg m = {};
+    m.queuedMs = millis();
     copyTrunc(m.id, sizeof(m.id), String(id));
     copyTrunc(m.result, sizeof(m.result), String(result && *result ? result : "ok"));
-    m.fromLoop = fromLoop ? 1 : 0;
 
     // 非阻塞投递：队列满则丢最旧一条（保证网页/云端看到的是最新回执，不阻塞主 loop）
     if (xQueueSend(s_ackQ, &m, 0) != pdTRUE) {
@@ -590,53 +482,29 @@ static void ackQueuePush(const char *id, const char *result, bool fromLoop)
     }
 }
 
-// [云任务] 取出至多 CLOUD_CMD_ACK_MAX_PER_LOOP 条回执，逐条 POST 给云端
-static void drainAckQueue()
+// Only the WSS task owns this in-flight receipt, including across reconnects.
+static AckMsg awaitingStore{};
+static uint32_t nextAckAttempt;
+// ============================================================
+//  单条命令处理（主 loop 内）
+// ============================================================
+static bool prepareCommand(const RawCmd &c, CloudCmdMsg &out)
 {
-    static AckMsg retry{};
-    static bool waiting = false;
-    static uint32_t retryAt = 0;
-    if (!s_ackQ || (waiting && !timeReached(millis(), retryAt)))
-        return;
-    for (int budget = CLOUD_CMD_ACK_MAX_PER_LOOP; budget > 0; --budget) {
-        AckMsg m{};
-        if (waiting) {
-            m = retry;
-            waiting = false;
-        } else if (xQueueReceive(s_ackQ, &m, 0) != pdTRUE)
-            return;
-        for (unsigned i = 0; i < CLOUD_CMD_RECENT_LEN; i++)
-            if (strcmp(s_recent[i], m.id) == 0)
-                strlcpy(s_recentResult[i], m.result, sizeof(s_recentResult[i]));
-        CloudConfig cfg = cloudUploadGetConfig();
-        CmdHttpOut res = cmdHttpPost(deriveCommandUrl(cfg.url), buildAckBody(cfg, m.id, m.result));
-        if (!res.ok) {
-            Serial.printf("[CMD] result upload failed: id=%s result=%s http=%d error=%s\n",
-                          m.id, m.result, res.code, res.err.c_str());
-            retry = m;
-            waiting = true;
-            retryAt = millis() + 2000;
-            s_cntAckFail++;
-            return;
-        }
-        s_cntAckOk++;
+    // A late fallback delivery must preserve the result of the original command.
+    const int index = recentIndex(c.id);
+    if (index >= 0) {
+        ++s_cntDup;
         s_statDirty = true;
-        Serial.printf("[CMD] STM32 result delivered: id=%s result=%s\n", m.id, m.result);
+        if (s_recentResult[index][0]) ackQueuePush(c.id, s_recentResult[index]);
+        return false;
     }
-}
-
-// ============================================================
-//  单条命令处理（云任务内）
-// ============================================================
-static void handleOneCommand(const RawCmd &c)
-{
     // ① 白名单：不在名单里的一律忽略（并回 unknown，让云端把该条标成失败原因可见）
     if (!cloudCommandIsWhitelisted(c.cmd)) {
         s_cntUnknown++;
         s_statDirty = true;
         Serial.printf("[CMD] 忽略未知命令: '%s' (id=%s) → ack unknown\n", c.cmd, c.id);
-        ackQueuePush(c.id, "unknown", false);
-        return;
+        ackQueuePush(c.id, "unknown");
+        return false;
     }
     // ② 过期兜底（云端已保证 60s；这里只在能确定时才拦）
     if (cmdIsExpired(c)) {
@@ -644,32 +512,17 @@ static void handleOneCommand(const RawCmd &c)
         s_statDirty = true;
         Serial.printf("[CMD] 忽略过期命令: %s (id=%s ts=%llu) → ack expired\n",
                       c.cmd, c.id, (unsigned long long)c.ts);
-        ackQueuePush(c.id, "expired", false);
-        return;
+        ackQueuePush(c.id, "expired");
+        return false;
     }
-    // ③ 去重：同一 id 只执行一次（云端重投/ack 丢失后重投 → 只补 ack，不重复动作）
-    if (recentContains(c.id)) {
-        s_cntDup++;
-        s_statDirty = true;
-        Serial.printf("[CMD] 忽略重复命令: %s (id=%s 已处理过) → 补 ack ok\n", c.cmd, c.id);
-        for (unsigned i = 0; i < CLOUD_CMD_RECENT_LEN; i++)
-            if (strcmp(s_recent[i], c.id) == 0 && s_recentResult[i][0])
-                ackQueuePush(c.id, s_recentResult[i], false);
-        return;
-    }
-
-    // ④ 投给主 loop 执行：g_state / WebSocket 广播 / UART2 写都只能在主 loop 线程做
-    CloudCmdMsg m = {};
-    copyTrunc(m.id, sizeof(m.id), String(c.id));
-    copyTrunc(m.cmd, sizeof(m.cmd), String(c.cmd));
-    if (!s_cmdQ || xQueueSend(s_cmdQ, &m, 0) != pdTRUE) {
-        // 理论极端（队列满）：**不记入去重表、不回 ack** → 云端重投时仍会执行，不会静默丢命令
-        Serial.printf("[CMD] ! 命令队列满/未初始化，暂不执行 %s (id=%s)，等云端重投\n", c.cmd, c.id);
-        return;
-    }
-    recentAdd(c.id); // 只有真的排队成功才记去重（保证"未执行的不会因去重被吃掉"）
+    recentAdd(c.id);
+    strlcpy(out.id, c.id, sizeof(out.id));
+    strlcpy(out.cmd, c.cmd, sizeof(out.cmd));
+    ++s_cntApplied;
     s_statDirty = true;
-    Serial.printf("[CMD] 远程命令入队: %s (id=%s) → 等主 loop 执行\n", c.cmd, c.id);
+    if (c.viaWss) Serial.printf("[CMD] WSS cmd %s id=%s queueMs=%lu\n", c.cmd, c.id,
+                                (unsigned long)(millis() - c.receivedMs));
+    return true;
 }
 
 // ============================================================
@@ -702,14 +555,26 @@ static void uploadTactileOnce()
     else Serial.printf("[TACTILE] awaiting database confirmation token=%s http=%d error=%s code=%s message=%s\n",token.c_str(),reply.code,reply.err.c_str(),jsonScalar(reply.resp,"code").c_str(),jsonScalar(reply.resp,"message").c_str());
 }
 
-static void doPollOnce(bool wake)
+static uint32_t pollBackoffFor(uint32_t fails)
+{
+    if (fails == 0)
+        return 0;
+    uint32_t wait = (uint32_t)CLOUD_CMD_POLL_MS;
+    for (uint32_t i = 1; i < fails && wait < (uint32_t)CLOUD_CMD_MAX_BACKOFF_MS; i++) {
+        wait *= 2;
+        if (wait > (uint32_t)CLOUD_CMD_MAX_BACKOFF_MS)
+            break;
+    }
+    return wait > (uint32_t)CLOUD_CMD_MAX_BACKOFF_MS ? (uint32_t)CLOUD_CMD_MAX_BACKOFF_MS : wait;
+}
+
+static void uploadTelemetryOnce()
 {
     // ---- 锁内取配置副本（cloudUploadGetConfig 内部自带互斥量）→ 锁外做网络 ----
     CloudConfig cfg = cloudUploadGetConfig();
     String url = deriveCommandUrl(cfg.url);
-    // Command notifications and retries only need status and the command queue.
-    // Resume the rolling telemetry window on the next regular successful cycle.
-    String body = buildPollBody(cfg, !wake && s_failCount == 0 && s_cntPollOk > 0);
+    String body = "{\"action\":\"telemetry\",\"deviceId\":\"" + jsonEsc(cfg.deviceId.c_str()) +
+                  "\",\"token\":\"" + jsonEsc(cfg.token.c_str()) + "\",\"telemetry\":" + telemetryJson() + "}";
 
     CmdHttpOut r = cmdHttpPost(url, body); // 锁外有界阻塞（4s/6s/4s）
     if (!r.ok) {
@@ -720,7 +585,7 @@ static void doPollOnce(bool wake)
         s_nextPollMs = millis() + waitMs;
         // 不刷屏：第 1 次失败 + 之后每 10 次失败才打印
         if (s_failCount == 1 || (s_failCount % 10) == 0) {
-            Serial.printf("[CMD] ! 轮询失败(%s HTTP %d, %lums)，%lus 后重试\n",
+            Serial.printf("[CMD] ! 遥测上传失败(%s HTTP %d, %lums)，%lus 后重试\n",
                           r.err.c_str(), r.code, (unsigned long)r.costMs,
                           (unsigned long)(waitMs / 1000));
             if (r.resp.length() > 0) {
@@ -736,15 +601,10 @@ static void doPollOnce(bool wake)
     s_cntPollOk++;
     s_statDirty = true;
     if (s_failCount > 0) { // 从失败恢复：打一行，便于现场判断
-        Serial.printf("[CMD] 轮询已恢复(HTTP %d, %lums)\n", r.code, (unsigned long)r.costMs);
+        Serial.printf("[CMD] 遥测上传已恢复(HTTP %d, %lums)\n", r.code, (unsigned long)r.costMs);
         s_failCount = 0;
     }
 
-    // ---- 解析并逐条处理（应用动作只投队列，真正执行在主 loop）----
-    RawCmd cmds[CLOUD_CMD_MAX_PER_POLL] = {};
-    int n = parseCommands(r.resp, cmds, CLOUD_CMD_MAX_PER_POLL);
-    for (int i = 0; i < n; i++)
-        handleOneCommand(cmds[i]);
 }
 
 // [云任务] 有活动时每 60s 打一行统计（现场不看云端也能确认模块在跑）
@@ -758,14 +618,13 @@ static void statTick()
     if ((uint32_t)(now - s_statLogMs) < 60000UL)
         return;
     s_statLogMs = now;
-    if (!s_statDirty)
+    if (!s_statDirty.exchange(false))
         return;
-    s_statDirty = false;
-    Serial.printf("[CMD] 统计: poll成功 %lu/失败 %lu | 执行 %lu 未知 %lu 重复 %lu 过期 %lu | ack成功 %lu/失败 %lu\n",
+    Serial.printf("[CMD] 统计: 遥测成功 %lu/失败 %lu | 执行 %lu 未知 %lu 重复 %lu 过期 %lu | WSS回执 %lu\n",
                   (unsigned long)s_cntPollOk, (unsigned long)s_cntPollFail,
                   (unsigned long)s_cntApplied, (unsigned long)s_cntUnknown,
                   (unsigned long)s_cntDup, (unsigned long)s_cntExpired,
-                  (unsigned long)s_cntAckOk, (unsigned long)s_cntAckFail);
+                  (unsigned long)s_cntAckOk);
 }
 
 } // namespace
@@ -774,9 +633,20 @@ static void statTick()
 //  对外接口实现
 // ============================================================
 
-bool cloudCommandQueueModeFrame(const uint8_t *data, size_t length)
+bool cloudCommandIsWhitelisted(const char *cmd)
 {
-    if (!pushedModes || !cloudCommandEnabled() || length >= 64 || !length ||
+    if (!cmd || !*cmd)
+        return false;
+    for (size_t i = 0; i < sizeof(kWhitelist) / sizeof(kWhitelist[0]); i++) {
+        if (strcmp(cmd, kWhitelist[i]) == 0)
+            return true;
+    }
+    return false;
+}
+
+bool cloudCommandQueueFrame(const uint8_t *data, size_t length)
+{
+    if (!s_cmdQ || !cloudCommandEnabled() || length >= 64 || !length ||
         memchr(data, 0, length)) return false;
     char frame[64];
     memcpy(frame, data, length);
@@ -786,12 +656,42 @@ bool cloudCommandQueueModeFrame(const uint8_t *data, size_t length)
     if (sscanf(frame, "%11s %39s %13[0-9]%c", c.cmd, c.id, expiry, &extra) != 3 ||
         strlen(expiry) != 13 || strlen(c.id) < 24 || strlen(c.id) > 32 ||
         strspn(c.id,"0123456789abcdef") != strlen(c.id) ||
-        (strcmp(c.cmd,"mode_press") && strcmp(c.cmd,"mode_rub") && strcmp(c.cmd,"mode_slide"))) return false;
+        !cloudCommandIsWhitelisted(c.cmd)) return false;
     const uint64_t deadline = strtoull(expiry, nullptr, 10);
     if (!cloudUploadTimeSynced() || deadline < 60000ULL) return false;
     c.ts = deadline - 60000ULL;
     c.hasTs = true;
-    return xQueueSend(pushedModes, &c, 0) == pdTRUE;
+    c.viaWss = true;
+    c.receivedMs = millis();
+    if (xQueueSend(s_cmdQ, &c, 0) != pdTRUE) ackQueuePush(c.id, "busy");
+    return true;
+}
+
+String cloudCommandReadyMessage() {
+    nextAckAttempt = millis();
+    const CloudConfig cfg = cloudUploadGetConfig();
+    return "{\"action\":\"ready\",\"token\":\"" + jsonEsc(cfg.token.c_str()) + "\"}";
+}
+
+String cloudCommandStatusMessage() { return statusMessage(); }
+
+String cloudCommandNextReceipt() {
+    if (!awaitingStore.id[0] && (!s_ackQ || xQueueReceive(s_ackQ, &awaitingStore, 0) != pdTRUE))
+        return String();
+    if (!timeReached(millis(), nextAckAttempt)) return String();
+    nextAckAttempt = millis() + 3000;
+    return "{\"action\":\"ack\",\"id\":\"" + jsonEsc(awaitingStore.id) +
+           "\",\"result\":\"" + jsonEsc(awaitingStore.result) + "\"}";
+}
+
+void cloudCommandStored(const String &confirmation) {
+    if (!awaitingStore.id[0] || confirmation != String("stored ") + awaitingStore.id + " " + awaitingStore.result)
+        return;
+    Serial.printf("[CMD] WSS receipt stored: id=%s result=%s elapsedMs=%lu\n",
+                  awaitingStore.id, awaitingStore.result, (unsigned long)(millis()-awaitingStore.queuedMs));
+    awaitingStore = {};
+    nextAckAttempt = millis();
+    ++s_cntAckOk;
 }
 
 void cloudCommandInit()
@@ -800,9 +700,7 @@ void cloudCommandInit()
     if (!s_mtx)
         s_mtx = xSemaphoreCreateMutex();
     if (!s_cmdQ)
-        s_cmdQ = xQueueCreate(CLOUD_CMD_QUEUE_LEN, sizeof(CloudCmdMsg));
-    if (!pushedModes)
-        pushedModes = xQueueCreate(CLOUD_CMD_QUEUE_LEN, sizeof(RawCmd));
+        s_cmdQ = xQueueCreate(CLOUD_CMD_QUEUE_LEN, sizeof(RawCmd));
     if (!s_ackQ)
         s_ackQ = xQueueCreate(CLOUD_CMD_ACKQ_LEN, sizeof(AckMsg));
 
@@ -816,7 +714,7 @@ void cloudCommandInit()
     Serial.printf("[CMD] 上传URL : %s\n", cfg.url.c_str());
     Serial.printf("[CMD] 命令URL : %s  ← %s\n", url.c_str(),
                   (url == String(CLOUD_COMMAND_URL)) ? "编译期宏兜底(上传URL里没匹配到 deviceUpload)" : "由上传URL推导(改 /cloud 的上传地址会跟着变)");
-    Serial.printf("[CMD] 轮询间隔: %dms | 超时: 连接%dms/TLS%ds/响应%dms | 白名单: arm,start,stop,reset,mode_press,mode_rub,mode_slide\n",
+    Serial.printf("[CMD] 控制: WSS | HTTPS 遥测间隔: %dms | 超时: 连接%dms/TLS%ds/响应%dms | 白名单: arm,start,stop,reset,mode_press,mode_rub,mode_slide\n",
                   (int)CLOUD_CMD_POLL_MS, (int)CLOUD_CMD_CONNECT_TIMEOUT_MS,
                   (int)CLOUD_CMD_TLS_HANDSHAKE_TIMEOUT_S, (int)CLOUD_CMD_RESPONSE_TIMEOUT_MS);
     Serial.printf("[CMD] 队列: 命令 %d 条 / 回执 %d 条 | 去重表 %d 条 | 本地过期兜底 %dms\n",
@@ -844,7 +742,7 @@ void cloudCommandLoop()
     if (!cloudUploadIsOnline()) {
         if (!s_offlineLogged) {
             s_offlineLogged = true;
-            Serial.println("[CMD] 未联网(或配网中)：暂停远程命令轮询，联网后自动恢复");
+            Serial.println("[CMD] 未联网(或配网中)：暂停遥测上传，联网后自动恢复");
         }
         s_nextPollMs = millis(); // 联网恢复后立刻轮询，不背退避
         s_failCount = 0;
@@ -856,27 +754,9 @@ void cloudCommandLoop()
         s_nextPollMs = millis();
     }
 
-    // ---- ② 先发回执：主 loop 已执行的命令，尽快 ack 回云端（云端据此把该命令标 done）----
-    //      开关关闭时也照发：关的是"远程控制"，不是"已执行命令的结果回传"。
-    RawCmd pushed{};
-    while (pushedModes && xQueueReceive(pushedModes, &pushed, 0) == pdTRUE) {
-        if (cloudCommandEnabled()) {
-            Serial.printf("[CMD] WSS mode %s id=%s\n", pushed.cmd, pushed.id);
-            handleOneCommand(pushed);
-        }
-    }
-    drainAckQueue();
-
-    // ---- ③ 开关关闭：连 poll 都不发（设备侧彻底没有远程控制面）----
-    if (!cloudCommandEnabled())
-        return;
-
-    // ---- ④ 到点才 poll（固定间隔 CLOUD_CMD_POLL_MS + 失败退避）----
-    const bool wake = cloudWakeTake();
-    if (!timeReached(millis(), s_nextPollMs) && !wake)
-        return;
-    s_nextPollMs = millis() + CLOUD_CMD_POLL_MS; // 先排下一次；失败时会被退避覆盖
-    doPollOnce(wake);
+    if (!timeReached(millis(), s_nextPollMs)) return;
+    s_nextPollMs = millis() + CLOUD_CMD_POLL_MS;
+    uploadTelemetryOnce();
     static bool tactileTurn=false;
     tactileTurn=!tactileTurn;
     if(tactileTurn) uploadTactileOnce();
@@ -885,16 +765,21 @@ void cloudCommandLoop()
 
 bool cloudCommandTake(CloudCmdMsg &out)
 {
-    if (!s_cmdQ)
-        return false;
-    return xQueueReceive(s_cmdQ, &out, 0) == pdTRUE; // 非阻塞：主 loop 绝不被这里卡住
+    RawCmd c{};
+    for (int i = 0; i < CLOUD_CMD_QUEUE_LEN && s_cmdQ && xQueueReceive(s_cmdQ, &c, 0) == pdTRUE; ++i) {
+        if (c.viaWss && !cloudCommandEnabled()) continue;
+        if (prepareCommand(c, out)) return true;
+    }
+    return false;
 }
 
 void cloudCommandAckResult(const char *id, const char *result)
 {
-    // ⚠ 本函数在主 loop 里被调用：内部只把消息投进回执队列（xQueueSend 非阻塞、线程安全），
-    //   不碰模块内部任何计数器/状态 → 模块状态仍然只被 cloudTask 一条任务读写。
-    ackQueuePush(id, result, true);
+    if (!id || !*id) return;
+    const char *value = result && *result ? result : "ok";
+    const int index = recentIndex(id);
+    if (index >= 0) strlcpy(s_recentResult[index], value, sizeof(s_recentResult[index]));
+    ackQueuePush(id, value);
 }
 
 bool cloudCommandEnabled()

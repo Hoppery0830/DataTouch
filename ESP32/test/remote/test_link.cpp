@@ -11,6 +11,10 @@ static std::vector<std::vector<uint8_t>> sent;
 static std::vector<std::pair<std::string,std::string>> receipts;
 void remoteWireSend(const uint8_t *p,size_t n){sent.emplace_back(p,p+n);}
 void remoteApplyStatus(const remote_status_t &,bool){}
+void visualFrame(const uint8_t *, uint8_t){}
+void tactileFrame(const uint8_t *, uint8_t){}
+void visualTick(){}
+void tactileTick(){}
 void cloudCommandAckResult(const char *id,const char *r){receipts.emplace_back(id,r);}
 static uint32_t lastSeq(){assert(sent.back()[2]==RC_REQUEST);return RC_Read32(sent.back().data()+4);}
 static void ack(uint32_t seq,uint8_t value){uint8_t p[5];RC_Write32(p,seq);p[4]=value;remoteLinkFrame(RC_REPLY,p,5);}

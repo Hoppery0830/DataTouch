@@ -1,4 +1,4 @@
-// Remote motor control: confirmed state comes from STM32, never command history.
+// STM32 status and the receipt for the current selection confirm the displayed mode.
 const fmt = require("../../utils/fmt.js");
 const COLLECTION="commands", STORAGE_KEY="lastDeviceId", DEFAULT_DEVICE_ID="esp32-dev01";
 const CMDS = [
@@ -24,7 +24,7 @@ const CMD_LABEL = {
  * 3 种运动模式（顺序即展示顺序）
  * · key  : "press" | "rub" | "slide"，仅用于页面内部标识
  * · cmd  : 下发给云函数的 cmd（白名单内的 mode_* 字符串）
- * · name : 中文名（与下面 MODE_NAME 映射保持一致，改一处要同步另一处）
+ * · name : 中文名
  * · en   : 英文后缀，展示成「按压 PRESS」
  * · act  : 该模式对应的 STM32 动作（说明文字用）
  * · cls  : 配色类名，复用本页既有 cmd-info / cmd-ok / cmd-warn 三色
@@ -43,13 +43,10 @@ const MODE_NOTE_ROWS = [
 ];
 const MODE_NOTE_FOOT = "用法：先选模式（只选中，不启动），再 ARM，待探头停稳、准备完成后点 START：开补光 → 等曝光稳定 → 采集一次 → 关补光 → 电机动作。采集失败不启动电机。命令 60 秒内有效。";
 
-/** mode_* → 模式中文名（"当前模式"派生用；与 MODES[].name 保持一致） */
-const MODE_NAME = {
-  mode_press: "按压",
-  mode_rub: "揉搓",
-  mode_slide: "滑动",
-};
-
+function modeFields(mode) {
+ return {currentModeCmd:mode ? mode.cmd : "",currentModeText:mode ? mode.name : "未知",
+  modeHintText:mode ? "STM32 已确认模式："+mode.name : "尚未取得 STM32 确认的模式"};
+}
 
 const STATE_TEXT={pending:"待发送",sent:"已下发，等待确认",accepted:"STM32 已接受",done:"已完成",failed:"失败",cancelled:"已取消",unknown:"结果未知",expired:"已过期"};
 const MOTOR_STATES=["空闲","准备完成，可 START","动作运行中","动作完成","故障","正在准备电机","正在停止","图像采集中，电机等待"];
@@ -59,46 +56,97 @@ Page({
  data:{deviceId:"",devicePlaceholder:DEFAULT_DEVICE_ID,cmds:CMDS,sendingCmd:"",modes:MODES,
   modeNoteRows:MODE_NOTE_ROWS,modeNoteFoot:MODE_NOTE_FOOT,currentModeCmd:"",currentModeText:"未知",
   modeHintText:"等待 STM32 状态",list:[],loading:false,inited:false,errMsg:"",envId:"",serverTimeText:"",hintText:"",
-  motorAlive:false,motorState:-1,motorStateText:"未连接",motorStageText:"无",faultText:"",statusTimeText:""},
+  gatewayText:"等待上报",motorConnectionText:"待确认",motorAlive:false,motorState:-1,motorStateText:"未知",motorStageText:"无",faultText:"",statusTimeText:""},
  _reqSeq:0,_statusSeq:0,_sendSeq:0,_visible:false,
  onLoad(){const app=getApp();let saved="";try{saved=wx.getStorageSync(STORAGE_KEY)||"";}catch(e){}
   this.setData({deviceId:String(saved||DEFAULT_DEVICE_ID),envId:(app.globalData&&app.globalData.env)||""});},
- onShow(){this._visible=true;this.refresh();this._timer=setInterval(()=>{if(!this.data.loading)this.refresh();},2000);},
- onHide(){this._visible=false;clearInterval(this._timer);this._reqSeq++;this._statusSeq++;this.setData({loading:false});},
+ onShow(){this._visible=true;this.watchCommands();this.refresh();this._timer=setInterval(()=>{if(!this.data.loading)this.refresh();},2000);},
+ onHide(){this._visible=false;this.resetSelection();this.closeCommandWatch();clearInterval(this._timer);this._reqSeq++;this._statusSeq++;this.setData({loading:false});},
  onUnload(){this.onHide();clearTimeout(this._debounceTimer);},
  onPullDownRefresh(){this.refresh();},
- refresh(){this.loadCommands();this.loadStatus();},
- onDeviceInput(e){const value=(e.detail.value||"").trim();this.setData({deviceId:value,motorAlive:false,currentModeCmd:"",currentModeText:"未知"});
+ closeCommandWatch(){
+  if(this._commandWatch){this._commandWatch.close();this._commandWatch=null;}
+ },
+ watchCommands(){
+  this.closeCommandWatch();
+  const deviceId=this.data.deviceId;
+  if(!deviceId||!this._visible)return;
+  try{
+   this._commandWatch=wx.cloud.database().collection(COLLECTION).where({deviceId}).orderBy("createdAt","desc").limit(10).watch({
+    onChange:snapshot=>{
+     if(!this._visible||deviceId!==this.data.deviceId)return;
+     ++this._reqSeq;
+     this.showCommands(snapshot.docs);
+    },
+    onError:()=>{if(deviceId===this.data.deviceId)this._commandWatch=null;}
+   });
+  }catch(e){this._commandWatch=null;}
+ },
+ refresh(){if(!this._commandWatch)this.loadCommands();this.loadStatus();},
+ onDeviceInput(e){this.resetSelection();this.closeCommandWatch();const value=(e.detail.value||"").trim();this.setData({deviceId:value,gatewayText:"等待上报",motorConnectionText:"待确认",statusTimeText:"",motorAlive:false,currentModeCmd:"",currentModeText:"未知"});
   this._reqSeq++;this._statusSeq++;clearTimeout(this._debounceTimer);this._debounceTimer=setTimeout(()=>this.commitDeviceId(value),500);},
  onDeviceConfirm(e){clearTimeout(this._debounceTimer);this.commitDeviceId((e.detail.value||this.data.deviceId||"").trim());},
- commitDeviceId(id){this.setData({deviceId:id});try{wx.setStorageSync(STORAGE_KEY,id);}catch(e){}this.refresh();},
+ commitDeviceId(id){if(id!==this.data.deviceId)this.resetSelection();this.setData({deviceId:id});this.watchCommands();try{wx.setStorageSync(STORAGE_KEY,id);}catch(e){}this.refresh();},
+ resetSelection(){
+  ++this._sendSeq;
+  this._pendingMode=null;
+  this._receiptMode=null;
+  this._statusTime=0;
+  this._commandRows=[];
+  this.setData({sendingCmd:""});
+ },
+ showCommands(rows){
+  this._commandRows=rows;
+  this.setData({list:rows.map(item=>this.formatItem(item)),loading:false,inited:true,errMsg:"",
+   hintText:"暂无命令记录",serverTimeText:fmt.formatTime(new Date(),true)});
+  this.applyModeReceipt();
+ },
+ applyModeReceipt(){
+  const pending=this._pendingMode;
+  if(!pending || !pending.id)return;
+  const row=(this._commandRows||[]).find(item=>item._id===pending.id && item.cmd===pending.mode.cmd);
+  if(!row || ["pending","sent","accepted"].includes(row.state))return;
+  this._pendingMode=null;
+  if(row.state!=="done" || row.result!=="ok" || !this.data.motorAlive)return;
+  const done=fmt.toDate(row.doneAt);
+  if(!done || this._statusTime>done.getTime())return;
+  this._receiptMode={mode:pending.mode,time:done.getTime()};
+  this.setData(modeFields(pending.mode));
+ },
  /**
   * @brief 加载当前设备的 STM32 状态，并忽略已失效的异步响应。
   */
  loadStatus(){const deviceId=this.data.deviceId,seq=++this._statusSeq;
   if(!deviceId)return;
-  wx.cloud.callFunction({name:"sendCommand",data:{deviceId,action:"status"}}).then(res=>{
+  return wx.cloud.callFunction({name:"sendCommand",data:{deviceId,action:"status"}}).then(res=>{
    if(!this._visible || seq!==this._statusSeq)return;
    const result=res.result||{};if(!result.ok)throw new Error(result.message||"状态查询失败");
-   const st=result.status,alive=!!(st&&st.alive),mode=alive&&MODES[st.mode];
-   this.setData({motorAlive:alive,motorState:st?st.state:-1,motorStateText:alive?(MOTOR_STATES[st.state]||"未知"):"离线或状态已过期",
+   const st=result.status,alive=!!(st&&st.alive);
+   const updated=st&&fmt.toDate(st.updatedAt);
+   this._statusTime=updated ? updated.getTime() : 0;
+   if(!alive || (this._receiptMode && this._statusTime>=this._receiptMode.time))this._receiptMode=null;
+   const mode=alive && (this._receiptMode ? this._receiptMode.mode : MODES[st.mode]);
+   const age=updated?Date.now()-updated.getTime():NaN;
+   const gatewayOnline=alive||(age>=0&&age<15000);
+   const gatewayText=gatewayOnline?"在线":age>=15000?"离线（上报超时）":"等待上报";
+   this.setData({gatewayText,motorConnectionText:alive?"在线":gatewayOnline?"离线":"待确认",
+    motorAlive:alive,motorState:st?st.state:-1,motorStateText:alive?(MOTOR_STATES[st.state]||"未知"):"未知",
     motorStageText:alive?(STAGES[st.stage]||"未知"):"无",faultText:alive&&st.fault?"故障轴："+["X","Z","Yaw"].filter((n,i)=>st.fault&(1<<i)).join("、"):"",
-    statusTimeText:st?fmt.formatTime(st.updatedAt,true):"",currentModeCmd:mode?mode.cmd:"",currentModeText:mode?mode.name:"未知",
-    modeHintText:mode?"STM32 已确认模式："+mode.name:"尚未取得 STM32 确认的模式"});
-  }).catch(e=>{if(this._visible&&seq===this._statusSeq)this.setData({motorAlive:false,motorStateText:e.message||e.errMsg||"状态查询失败",currentModeCmd:"",currentModeText:"未知"});});
+    statusTimeText:st?fmt.formatTime(st.updatedAt,true):"",...modeFields(mode)});
+  }).catch(()=>{if(this._visible&&seq===this._statusSeq)this.setData({gatewayText:"查询失败",motorConnectionText:"待确认",motorAlive:false,currentModeCmd:"",currentModeText:"未知"});});
  },
  loadCommands(){const deviceId=this.data.deviceId,seq=++this._reqSeq;
   if(!deviceId){this.setData({list:[],loading:false});wx.stopPullDownRefresh();return Promise.resolve();}
   this.setData({loading:true,errMsg:""});
   return wx.cloud.database().collection(COLLECTION).where({deviceId}).orderBy("createdAt","desc").limit(10).get().then(res=>{
    if(!this._visible||seq!==this._reqSeq)return;
-   this.setData({list:(res.data||[]).map(item=>this.formatItem(item)),inited:true,hintText:"暂无命令记录",serverTimeText:fmt.formatTime(new Date(),true)});
+   this.showCommands(res.data||[]);
   }).catch(e=>{if(this._visible&&seq===this._reqSeq)this.setData({errMsg:e.errMsg||e.message||"读取失败"});})
   .then(()=>{if(seq===this._reqSeq){this.setData({loading:false});wx.stopPullDownRefresh();}});
  },
  formatItem(item){const state=item.state||"pending",cmd=item.cmd||"";return {_id:item._id,idText:String(item._id||"").slice(-6),
   cmdLabel:CMD_LABEL[cmd]||cmd,stateText:STATE_TEXT[state]||state,stateClass:"st-"+state,isMode:cmd.indexOf("mode_")===0,
-  timeText:fmt.formatTime(item.createdAt,true),auxText:RESULTS[item.result]|| (state==="pending"?"等待设备轮询；60 秒内有效":state==="sent"?"等待 STM32 回执":"")};},
+  timeText:fmt.formatTime(item.createdAt,true),auxText:RESULTS[item.result]|| (state==="pending"?"等待设备接收；60 秒内有效":state==="sent"?"等待 STM32 回执":"")};},
  onModeTap(e){this.onSendCommand(e);},
  /**
   * @brief 根据设备状态提交普通控制命令；停止等紧急命令可优先提交。
@@ -112,12 +160,19 @@ Page({
   if(!urgent&&this.data.motorState===7){wx.showToast({title:"图像采集中，请等待",icon:"none"});return;}
   if(cmd==="arm"&&!this.data.currentModeCmd){wx.showToast({title:"先选择模式并等待确认",icon:"none"});return;}
   if(cmd==="start"&&this.data.motorState!==1){wx.showToast({title:"先 ARM，等待准备完成",icon:"none"});return;}
+  const mode=MODES.find(item=>item.cmd===cmd);
+  if(mode)this._pendingMode={mode,id:null};
   const seq=++this._sendSeq;this.setData({sendingCmd:cmd});
   const timer=setTimeout(()=>{if(this._visible&&seq===this._sendSeq){this.setData({sendingCmd:""});wx.showToast({title:"请求结果未知，请刷新确认",icon:"none"});}},10000);
   wx.cloud.callFunction({name:"sendCommand",data:{deviceId,cmd}}).then(res=>{
    if(!this._visible||seq!==this._sendSeq)return;
    const r=res.result||{};if(!r.ok)throw new Error(r.message||"下发失败");
-   wx.showToast({title:"命令已入队，等待 STM32 确认",icon:"none"});this.refresh();
+   if(mode && this._pendingMode){
+    this._pendingMode.id=r.id;
+    this.applyModeReceipt(); // The subscription can deliver before the send call returns.
+   }
+   if(!mode || this._pendingMode)wx.showToast({title:"命令已入队，等待 STM32 确认",icon:"none"});
+   if(!this._commandWatch)this.loadCommands();
   }).catch(e=>{if(this._visible&&seq===this._sendSeq)wx.showToast({title:e.message||e.errMsg||"下发失败",icon:"none"});})
   .then(()=>{clearTimeout(timer);if(seq===this._sendSeq)this.setData({sendingCmd:""});});
  },

@@ -218,7 +218,7 @@ exports.main = async (event, context) => {
     // ==========================================================
     // action = poll：设备轮询拉取待执行命令
     // ==========================================================
-    if (action === "poll") {
+    if (["poll","dispatch","status","telemetry"].includes(action)) {
       // Live status is separate from command history; no sensor/score records are fabricated.
       if (payload.status && /^[A-Za-z0-9_-]{1,64}$/.test(deviceId)) {
         const st = payload.status;
@@ -243,6 +243,7 @@ exports.main = async (event, context) => {
         } catch(e) { telemetryError = e.message || "device_telemetry write failed"; }
         if (telemetryError) console.warn("[telemetry]",telemetryError);
       }
+      if (action === "status") return {ok:true};
       // Missing final receipt is an unknown outcome, never a reason to replay START.
       await db.collection(COLLECTION).where({deviceId, state: _.in(["sent","accepted"]),
         sentAt: _.lt(new Date(now.getTime()-200000))}).update({data:{state:"unknown",result:"timeout",doneAt:now}});
@@ -265,6 +266,8 @@ exports.main = async (event, context) => {
         // 过期清理失败不阻断本次下发（例如个别历史文档 expiresAt 类型异常）
         console.warn("[deviceCommand] 过期清理失败（忽略，继续取命令）：", e);
       }
+
+      if (action === "telemetry") return {ok:true,telemetryError};
 
       // ---- 2.2 取未过期的 pending，按 createdAt 升序（先来先执行），最多 MAX_BATCH 条 ----
       const priority = await db.collection(COLLECTION).where({deviceId,state:"pending",
