@@ -42,3 +42,8 @@ STM32F407VET6/Release/
 **/__pycache__/
 **/*.pyc
 docs/**/_work/
+
+# Local editor and CubeIDE settings
+/K230/.vscode/settings.json
+/STM32F407VET6/.vscode/settings.json
+/STM32F407VET6/.settings/
