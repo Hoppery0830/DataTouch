@@ -1,19 +1,20 @@
 # DataTouch
 
-DataTouch 包含 STM32 主控、电机控制、ESP32 联网网关、K230 视觉处理和微信小程序。当前电机控制链路为：小程序与云函数 → ESP32 → STM32F407VET6 → 电机。
+DataTouch 包含 STM32 主控、电机控制、ESP32 联网网关、K230 视觉处理和微信小程序。电机控制命令从小程序经云函数入库，由云托管控制服务通过 WebSocket 下发给 ESP32，再经 STM32F407VET6 控制电机。
 
-F4 已接入六维力和 ADXL335 触觉采集，当前通过 USART1 向电脑输出，K230 暂不连接该串口。接线、标定及上位机入口见 [F4 触觉整合说明](STM32F407VET6/README_触觉整合.md)。
+触觉接线、标定及上位机入口见 [F4 触觉整合说明](STM32F407VET6/README_触觉整合.md)。视觉实验的数据流和接线见 [视觉实验结果联调](docs/integration/视觉实验结果联调_2026-11-14.md)。
 
 ## 仓库结构
 
 | 目录 | 用途 | 工程入口 |
 | --- | --- | --- |
 | `STM32F407VET6/` | F4 主控、FreeRTOS 任务、电机及外设驱动 | `CMakeLists.txt`、CubeMX `.ioc` |
-| `STM32F1/` | F1 软件原型，后续迁移到 F4 | `CMakeLists.txt`、CubeMX `.ioc` |
+| `STM32F1/` | 早期 F1 原型 | `CMakeLists.txt`、CubeMX `.ioc` |
 | `K230/` | 视觉处理、部署脚本和测试 | `README.md` |
 | `ESP32/` | 串口通信、Wi-Fi、网页和云端通信 | `platformio.ini`、`README.md` |
 | `miniprogram/` | 微信小程序及云函数 | `project.config.json`、`README.md` |
-| `docs/` | 跨端协议、系统架构、供电及技术方案 | `当前框架说明.md` |
+| `cloudrun/command-wake/` | ESP32 WebSocket 控制服务 | [部署与测试说明](cloudrun/command-wake/README.md) |
+| `docs/` | 系统架构、硬件接线和跨端联调 | [文档索引](docs/README.md) |
 
 ## 打开和构建
 
@@ -29,4 +30,4 @@ F4 已接入六维力和 ADXL335 触觉采集，当前通过 USART1 向电脑输
 
 历史技术方案中的源码路径以编写时目录为准，查阅时按上述映射定位。迁移前生成的构建缓存可能含绝对路径，不能跨目录直接复用；请在新工程目录重新配置和构建。
 
-公共资料放在 `docs/`，各端使用说明与源码放在对应工程目录。生成文件、编译缓存及文档渲染中间文件不纳入版本控制。
+跨端文档放在 `docs/`，单个工程的说明随源码维护。大型 CAD 交付包、EDA 安装资料和工具安装包放在本地资料目录或团队资料库。提交时只选取需要版本管理的源码、配置和文档。

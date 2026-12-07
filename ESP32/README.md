@@ -19,7 +19,7 @@ DataTouch/ESP32/               # 仓库根目录
 ├── platformio.ini      # 工程配置（N16R8 / 16MB / qio_opi / 库依赖）
 ├── README.md           # 本说明
 ├── docs\
-│   └── 当前框架说明.md    # 公共架构说明，位于 ../docs/
+│   └── 当前框架说明.md    # 公共架构说明，位于 ../docs/architecture/
 └── src\
     ├── main.cpp        # WiFi(配网/门户/mDNS) + WebSocket + UART 收发 + DEMO
     ├── protocol.h      # STM32<->ESP32 二进制帧协议 + CRC8
