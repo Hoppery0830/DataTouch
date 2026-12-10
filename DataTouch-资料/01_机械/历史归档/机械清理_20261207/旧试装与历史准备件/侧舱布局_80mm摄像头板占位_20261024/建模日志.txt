@@ -1,0 +1,2 @@
+PART 摄像头板_80x80_厚1p6暂定_占位 bodies=1 CHECK=0
+BOARD80_FINISHED

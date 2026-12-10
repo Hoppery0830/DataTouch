@@ -1,0 +1,4 @@
+OPEN_READONLY errors=0 warnings=128
+READONLY_REBUILD_OK
+PACKAGE_OPEN_VERIFIED components=35 unique=31 valid_body_instances=90
+ALL_DISK_FILES_REMAIN_2024

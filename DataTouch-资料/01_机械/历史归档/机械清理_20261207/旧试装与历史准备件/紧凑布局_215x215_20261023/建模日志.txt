@@ -1,0 +1,9 @@
+PART 底板_215x215_紧凑试装 bodies=1 CHECK=0
+PART 龙门架_增加后挂盒支架孔 bodies=1 CHECK=0
+Exception calling "Compact" with "1" argument(s): "Cut M4_Box_Ear"
+At D:\Develop\ESP32CODE\DataTouch\3D模型\紧凑布局_215x215_20261023\run.ps1:4 char:1
++ [CompactBuild]::Compact('D:\Develop\ESP32CODE\DataTouch\3D模型\紧凑布局_215 ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : Exception
+ 

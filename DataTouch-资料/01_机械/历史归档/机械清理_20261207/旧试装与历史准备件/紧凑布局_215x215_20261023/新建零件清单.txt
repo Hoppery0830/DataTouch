@@ -1,0 +1,6 @@
+D:\Develop\ESP32CODE\DataTouch\3D模型\紧凑布局_215x215_20261023\底板_215x215_紧凑试装.SLDPRT
+D:\Develop\ESP32CODE\DataTouch\3D模型\紧凑布局_215x215_20261023\电源内穿绑带_示意.SLDPRT
+D:\Develop\ESP32CODE\DataTouch\3D模型\紧凑布局_215x215_20261023\电源托座_带内穿绑带槽.SLDPRT
+D:\Develop\ESP32CODE\DataTouch\3D模型\紧凑布局_215x215_20261023\龙门架_增加后挂盒支架孔.SLDPRT
+D:\Develop\ESP32CODE\DataTouch\3D模型\紧凑布局_215x215_20261023\主板盒后挂支架_右.SLDPRT
+D:\Develop\ESP32CODE\DataTouch\3D模型\紧凑布局_215x215_20261023\主板盒后挂支架_左.SLDPRT

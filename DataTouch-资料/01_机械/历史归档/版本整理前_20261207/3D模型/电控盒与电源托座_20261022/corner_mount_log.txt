@@ -1,0 +1,4 @@
+PART 主板盒_前盖_开关窗与通风 bodies=1 CHECK=0
+PART 底板_新增四个电控固定沉孔 bodies=1 CHECK=0
+PART 滑台支架_新增四个M3直连通孔 bodies=1 CHECK=0
+CORNERS_AND_SIXTH_VENT_DONE MATE_ERRORS=0

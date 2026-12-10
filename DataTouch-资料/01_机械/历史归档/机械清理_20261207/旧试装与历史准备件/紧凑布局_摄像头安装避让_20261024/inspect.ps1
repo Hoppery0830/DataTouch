@@ -1,0 +1,3 @@
+﻿Add-Type -Path 'F:\SW2025\SOLIDWORKS\SolidWorks.Interop.sldworks.dll'
+Add-Type -Path 'D:\Develop\ESP32CODE\DataTouch\3D模型\紧凑布局_摄像头安装避让_20261024\Inspect.cs' -ReferencedAssemblies 'F:\SW2025\SOLIDWORKS\SolidWorks.Interop.sldworks.dll'
+[Inspect]::Run()

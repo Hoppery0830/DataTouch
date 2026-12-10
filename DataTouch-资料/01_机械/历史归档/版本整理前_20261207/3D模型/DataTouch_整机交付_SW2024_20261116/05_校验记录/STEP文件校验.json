@@ -1,0 +1,226 @@
+[
+  {
+    "file": "02_STEP通用格式\\DataTouch_整机_含电源托座_AP214.step",
+    "bytes": 18247437,
+    "closed_shell_records": 77,
+    "solid_records": 77,
+    "sha256": "102fbd32bf2f75d8c4bd208afa8ca1b0ab4e59491832c714563fffb1666237c3"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\3.1线.step",
+    "bytes": 22688,
+    "closed_shell_records": 1,
+    "solid_records": 1,
+    "sha256": "d395130b55d654010fcc68d2f1216ba50a1a5eec8c0865790c6d6251ad10c3ed"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\hexagon socket head cap screws gb_GB_FASTENER_SCREWS_HSHCS M3X8-C.step",
+    "bytes": 51351,
+    "closed_shell_records": 1,
+    "solid_records": 1,
+    "sha256": "4cddccfa992a83de3832814791773625b949003682c078a1209d43239743c2eb"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\HKVL-36  下盖.step",
+    "bytes": 104941,
+    "closed_shell_records": 1,
+    "solid_records": 1,
+    "sha256": "add72014de994f8652670932f60566e11c3312eb88f215299209e71798fac9ce"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\HKVL-36  传感器装配体1.step",
+    "bytes": 687445,
+    "closed_shell_records": 6,
+    "solid_records": 6,
+    "sha256": "0a0e719b467b9a48cb613629183991171430f450ae312f857b08288fe59137dd"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\HKVL-36  工具端法兰.step",
+    "bytes": 133666,
+    "closed_shell_records": 1,
+    "solid_records": 1,
+    "sha256": "c80f9adbf223853af5409665305a75717e1dd80a9058b1ed700a04ad7520c1e8"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\HKVL-36  弹性体.step",
+    "bytes": 273156,
+    "closed_shell_records": 1,
+    "solid_records": 1,
+    "sha256": "42e42272f1548f418e73cdff44b3d53a4ba8fea19fc09bc174def5a1f4474fa2"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\JSL60_12_外形占位_非内部结构.step",
+    "bytes": 13536,
+    "closed_shell_records": 1,
+    "solid_records": 1,
+    "sha256": "57193ea0bac5bad2e2bdde1606c33132035d4499bc6ecdede52f991471183d78"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\M5防水接头.step",
+    "bytes": 85474,
+    "closed_shell_records": 1,
+    "solid_records": 1,
+    "sha256": "549ee8b48b16c8f046340c45c2ec4dbfb4a1d364a907f6a3c784a18ee1e027cd"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\PCBv3_1_板框孔位占位.step",
+    "bytes": 44811,
+    "closed_shell_records": 1,
+    "solid_records": 1,
+    "sha256": "3b29820c47454141145cb4b856dde3333d5857b01ecd9fc4b8aee12bb3ab5fc7"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\U1_U5_用户高度包络.step",
+    "bytes": 24914,
+    "closed_shell_records": 2,
+    "solid_records": 2,
+    "sha256": "1664523fc264e309ace567c6e090f3919cca32f8341115ce779e81e031070d86"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\yaw电机圆盘_传感器六孔适配_20261014.step",
+    "bytes": 97841,
+    "closed_shell_records": 1,
+    "solid_records": 1,
+    "sha256": "192c32b13d3b00dcd97696db67422f4f005e2c9fd4bd40a52f1c7a0967569992"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\yaw电机支架.step",
+    "bytes": 8016,
+    "closed_shell_records": 0,
+    "solid_records": 0,
+    "sha256": "433cd30d21c6a38b845149da46ad06aadb14615dc4c2ac202a40bec62cd53cca"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\yaw电机法兰轴_重绘.step",
+    "bytes": 4262,
+    "closed_shell_records": 0,
+    "solid_records": 0,
+    "sha256": "5cd3b1a460bc3d431857d65420b6d8dca939f6404d20c87558d3d119a5b76b53"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\ZDT_X42_L23Motor.STEP.step",
+    "bytes": 6499968,
+    "closed_shell_records": 24,
+    "solid_records": 24,
+    "sha256": "49dc8ca6c3b963f42e528e7b0497d1b6a365d0b6a7c1cf7915d0e6ad0eea3c79"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\ZTD滑台.step",
+    "bytes": 869226,
+    "closed_shell_records": 10,
+    "solid_records": 10,
+    "sha256": "5f03c8ddd0ed04e549f81bed9369935c4b26b0313bc73e9dfe82e174b8babaa9"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\主板盒_前盖_倒装左下开关窗_六竖槽.step",
+    "bytes": 100652,
+    "closed_shell_records": 1,
+    "solid_records": 1,
+    "sha256": "471ea7e22668d343d0f52cb3e530b7c7518f1679eb48800c0db01abeca17e148"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\主板盒_后盖_20mm四柱_M3打印螺纹.step",
+    "bytes": 1639559,
+    "closed_shell_records": 1,
+    "solid_records": 1,
+    "sha256": "8b23029bbab3395cdee099b2ae011d1ee8fb6d9476b372fca105b844527df8e1"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\主板盒_框架42mm_M3打印螺纹.step",
+    "bytes": 3158097,
+    "closed_shell_records": 1,
+    "solid_records": 1,
+    "sha256": "336e52c7c2e068189095000c28b4e1933946ed39b949f016a6ab5591aad131c5"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\底板_215_侧舱及电源新孔.step",
+    "bytes": 331142,
+    "closed_shell_records": 1,
+    "solid_records": 1,
+    "sha256": "52fdaa49758f58480f0eefe43426c7b67bea02a00b3f83f9246bae5089fbe8f6"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\手指支架1.step",
+    "bytes": 3097292,
+    "closed_shell_records": 1,
+    "solid_records": 1,
+    "sha256": "56fef38464a071741c83b20d677fddf6a713fa16d5e463d79bf051157d61cb5c"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\接口及插头_接线包络待实物校核.step",
+    "bytes": 165217,
+    "closed_shell_records": 14,
+    "solid_records": 14,
+    "sha256": "a0a6693867978375b6952eec3b1c15902ef4894cf173c276863a151209245622"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\摄像头板_80x80_厚1p6暂定_占位.step",
+    "bytes": 13606,
+    "closed_shell_records": 1,
+    "solid_records": 1,
+    "sha256": "e1f876268c7669ec723349ab936db4950543068147bc9175dfaa739710210968"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\摄像头板_外形占位_厚度暂定.step",
+    "bytes": 34816,
+    "closed_shell_records": 1,
+    "solid_records": 1,
+    "sha256": "9015f29db9c54595b6c7d55e588ff1a12b6338200446e3a126fbef0bc688da83"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\方块.step",
+    "bytes": 24850,
+    "closed_shell_records": 2,
+    "solid_records": 2,
+    "sha256": "8e904d3c44162b1699e0c02f8cb4be83b673ad9ca25091e234566f98c88861ec"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\滑台支架_新增四个M3直连通孔.step",
+    "bytes": 229793,
+    "closed_shell_records": 1,
+    "solid_records": 1,
+    "sha256": "10ccedcd2f1ace269daa3f305b12dda0a6f7671fa372ff7ddac2cea88a06c7f6"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\电源内穿绑带_示意.step",
+    "bytes": 22761,
+    "closed_shell_records": 1,
+    "solid_records": 1,
+    "sha256": "3d41371902a78f07254cb292956fb2d35e60c6eea5c0827fa1d2f4eb814bb983"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\电源托座_带内穿绑带槽.step",
+    "bytes": 133510,
+    "closed_shell_records": 1,
+    "solid_records": 1,
+    "sha256": "652153474497735ffdc4d784608184b419d6501edbe11d522093aba176adb255"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\补光灯_固定吊耳_V2.step",
+    "bytes": 97053,
+    "closed_shell_records": 1,
+    "solid_records": 1,
+    "sha256": "598c33dfc934e5b18e5db4331bab9482108bd7d2b85cea40b3140f19d98e6436"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\补光灯_转动托架.step",
+    "bytes": 72327,
+    "closed_shell_records": 1,
+    "solid_records": 1,
+    "sha256": "e5d146b08fe7ac467d0b845efffd5875e1212c3d2f41d8685152412b27631183"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\补光灯板_外形占位_厚度暂定.step",
+    "bytes": 24232,
+    "closed_shell_records": 1,
+    "solid_records": 1,
+    "sha256": "b326cf8c21a61744437a66cece9ddfb935adcd8a4990fcff2cbc30dcf275e9da"
+  },
+  {
+    "file": "02_STEP通用格式\\单件\\龙门架_侧舱框_灯架左侧短槽.step",
+    "bytes": 264797,
+    "closed_shell_records": 1,
+    "solid_records": 1,
+    "sha256": "0b3becb66ec37c614bc185ae361d493cb492aa76767eed2f745f5baf533d3b28"
+  }
+]

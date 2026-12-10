@@ -1,0 +1,54 @@
+[
+  {
+    "hole_center": [
+      -38,
+      -36
+    ],
+    "clip_bbox": [
+      -46,
+      -40,
+      -9.5,
+      -32
+    ],
+    "entirely_on_outer_platform": true
+  },
+  {
+    "hole_center": [
+      -38,
+      36
+    ],
+    "clip_bbox": [
+      -46,
+      32,
+      -9.5,
+      40
+    ],
+    "entirely_on_outer_platform": true
+  },
+  {
+    "hole_center": [
+      38,
+      -36
+    ],
+    "clip_bbox": [
+      9.5,
+      -40,
+      46,
+      -32
+    ],
+    "entirely_on_outer_platform": true
+  },
+  {
+    "hole_center": [
+      38,
+      36
+    ],
+    "clip_bbox": [
+      9.5,
+      32,
+      46,
+      40
+    ],
+    "entirely_on_outer_platform": true
+  }
+]

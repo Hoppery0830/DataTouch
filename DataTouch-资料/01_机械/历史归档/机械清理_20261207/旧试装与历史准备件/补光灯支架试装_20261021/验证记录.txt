@@ -1,0 +1,15 @@
+龙门架_补光灯安装孔 bodies=1
+CHECK=0 BOX=-0.025,-3.46944695195361E-18,0,0.185,0.21,0.1
+INTERSECTION fixed/tray 0 volume_mm3=0 code=0
+INTERSECTION fixed/lamp 0 volume_mm3=0 code=0
+INTERSECTION tray/lamp 0 volume_mm3=0 code=0
+INTERSECTION fixed/tray 15 volume_mm3=0 code=0
+INTERSECTION fixed/lamp 15 volume_mm3=0 code=0
+INTERSECTION tray/lamp 15 volume_mm3=0 code=0
+INTERSECTION fixed/tray 35 volume_mm3=0 code=0
+INTERSECTION fixed/lamp 35 volume_mm3=0 code=0
+INTERSECTION tray/lamp 35 volume_mm3=0 code=0
+INTERSECTION fixed/tray 45 volume_mm3=0 code=0
+INTERSECTION fixed/lamp 45 volume_mm3=0 code=0
+INTERSECTION tray/lamp 45 volume_mm3=0 code=0
+INTERSECTION fixed/tray 60 volume_mm3=22.2979469933345 code=0

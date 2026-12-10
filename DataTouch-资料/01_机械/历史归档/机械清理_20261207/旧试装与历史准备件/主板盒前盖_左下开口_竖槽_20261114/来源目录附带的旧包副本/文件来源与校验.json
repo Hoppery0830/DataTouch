@@ -1,0 +1,262 @@
+[
+  {
+    "file": "01_结构件/yaw电机圆盘_传感器六孔适配_20261014.STL",
+    "input": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\最新STL_20261106\\01_结构件\\yaw电机圆盘_传感器六孔适配_20261014.STL",
+    "source": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\零件\\yaw电机圆盘_传感器六孔适配_20261014.SLDPRT",
+    "triangles": 2736,
+    "size_mm": [
+      38.0,
+      37.9512,
+      6.0
+    ],
+    "adjacency_flags": 0,
+    "sha256": "d3303c00506ffc23d54f17c6e13315db86e4f2266b5261b898b9e948b0ca8fa0"
+  },
+  {
+    "file": "01_结构件/yaw电机法兰轴_重绘.STL",
+    "input": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\最新STL_20261106\\01_结构件\\yaw电机法兰轴_重绘.STL",
+    "source": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\零件\\yaw电机法兰轴_重绘.SLDPRT",
+    "triangles": 2138,
+    "size_mm": [
+      20.1957,
+      20.1881,
+      18.0
+    ],
+    "adjacency_flags": 0,
+    "sha256": "84d616eb817bd9a23df3670faf1a47e6dd34fc01bfaa09785bff42f7eb34156c"
+  },
+  {
+    "file": "01_结构件/补光灯_固定吊耳_V2.STL",
+    "input": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\最新STL_20261106\\01_结构件\\补光灯_固定吊耳_V2.STL",
+    "source": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\补光灯支架试装_20261021\\补光灯_固定吊耳_V2.SLDPRT",
+    "triangles": 1380,
+    "size_mm": [
+      46.0,
+      39.0,
+      40.0
+    ],
+    "adjacency_flags": 0,
+    "sha256": "218b76335ad52164eedd4e5a80ed2a9e085680ac96d2b74f5e0692607c598bea"
+  },
+  {
+    "file": "01_结构件/补光灯_转动托架.STL",
+    "input": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\最新STL_20261106\\01_结构件\\补光灯_转动托架.STL",
+    "source": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\补光灯支架试装_20261021\\补光灯_转动托架.SLDPRT",
+    "triangles": 812,
+    "size_mm": [
+      37.0,
+      11.0,
+      36.0
+    ],
+    "adjacency_flags": 0,
+    "sha256": "56bcad46c6dca93c8db7e15aca6f31978af9fed07b7a23667138f69506f41cad"
+  },
+  {
+    "file": "02_参考占位_不用于加工/补光灯板_外形占位_厚度暂定.STL",
+    "input": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\最新STL_20261106\\02_参考占位_不用于加工\\补光灯板_外形占位_厚度暂定.STL",
+    "source": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\补光灯支架试装_20261021\\补光灯板_外形占位_厚度暂定.SLDPRT",
+    "triangles": 308,
+    "size_mm": [
+      25.0,
+      1.6,
+      30.0
+    ],
+    "adjacency_flags": 0,
+    "sha256": "06e251426015db4f6b158dea2c3e9e0f11aea6192bcb98be03e329441647cb66"
+  },
+  {
+    "file": "02_参考占位_不用于加工/摄像头板_外形占位_厚度暂定.STL",
+    "input": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\最新STL_20261106\\02_参考占位_不用于加工\\摄像头板_外形占位_厚度暂定.STL",
+    "source": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\补光灯支架试装_20261021\\摄像头板_外形占位_厚度暂定.SLDPRT",
+    "triangles": 604,
+    "size_mm": [
+      25.0,
+      1.6,
+      20.0
+    ],
+    "adjacency_flags": 0,
+    "sha256": "9c1e40dc82e92bed7892cfe93eecd8facde8878adb57b3523ef46d21397af346"
+  },
+  {
+    "file": "01_结构件/主板盒_框架42mm_M3打印螺纹.STL",
+    "input": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\主板盒_M3打印螺纹_减薄48mm_20261112\\STL\\主板盒_框架42mm_M3打印螺纹.STL",
+    "source": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\主板盒_M3打印螺纹_减薄48mm_20261112\\主板盒_框架42mm_M3打印螺纹.SLDPRT",
+    "triangles": 78212,
+    "size_mm": [
+      154.0,
+      132.0,
+      42.0
+    ],
+    "adjacency_flags": 0,
+    "sha256": "7a719764abe7ebedaa927ebb57b724afbf2dc2cc53dd8dcd8cf63b9fc0b057b6"
+  },
+  {
+    "file": "01_结构件/主板盒_后盖_20mm四柱_M3打印螺纹.STL",
+    "input": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\主板盒_M3打印螺纹_减薄48mm_20261112\\STL\\主板盒_后盖_20mm四柱_M3打印螺纹.STL",
+    "source": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\主板盒_M3打印螺纹_减薄48mm_20261112\\主板盒_后盖_20mm四柱_M3打印螺纹.SLDPRT",
+    "triangles": 40748,
+    "size_mm": [
+      126.0,
+      132.0,
+      23.0
+    ],
+    "adjacency_flags": 0,
+    "sha256": "185c9f7c7b775ffd3cf41ef870a217fcb53f5ff07f7fe2b3910e21f030de7b97"
+  },
+  {
+    "file": "01_结构件/主板盒_前盖_48mm版_通孔.STL",
+    "input": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\主板盒_M3打印螺纹_减薄48mm_20261112\\STL\\主板盒_前盖_48mm版_通孔.STL",
+    "source": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\主板盒_M3打印螺纹_减薄48mm_20261112\\主板盒_前盖_48mm版_通孔.SLDPRT",
+    "triangles": 968,
+    "size_mm": [
+      126.0,
+      132.0,
+      3.0
+    ],
+    "adjacency_flags": 0,
+    "sha256": "25be2c18e1be7e893eb4e85c3367227d1f9c4c2697b97db54fa3da02a246260c"
+  },
+  {
+    "file": "02_参考占位_不用于加工/PCBv3_1_板框孔位占位.STL",
+    "input": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\最新STL_20261106\\02_参考占位_不用于加工\\PCBv3_1_板框孔位占位.STL",
+    "source": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\电控盒与电源托座_20261022\\PCBv3_1_板框孔位占位.SLDPRT",
+    "triangles": 748,
+    "size_mm": [
+      100.0,
+      100.0,
+      1.6
+    ],
+    "adjacency_flags": 0,
+    "sha256": "eff8154012eee10ec7e275e1063c274b59ceb062146a55c55436e1ad45e1d45b"
+  },
+  {
+    "file": "02_参考占位_不用于加工/U1_U5_用户高度包络.STL",
+    "input": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\最新STL_20261106\\02_参考占位_不用于加工\\U1_U5_用户高度包络.STL",
+    "source": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\电控盒与电源托座_20261022\\U1_U5_用户高度包络.SLDPRT",
+    "triangles": 24,
+    "size_mm": [
+      47.0,
+      96.0,
+      18.0
+    ],
+    "adjacency_flags": 0,
+    "sha256": "f4f0db23b668c8cfe6cb892f8b1a363aedf9dc9f4825aa108aa2a83f93ae84f7"
+  },
+  {
+    "file": "02_参考占位_不用于加工/接口及插头_接线包络待实物校核.STL",
+    "input": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\最新STL_20261106\\02_参考占位_不用于加工\\接口及插头_接线包络待实物校核.STL",
+    "source": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\电控盒与电源托座_20261022\\接口及插头_接线包络待实物校核.SLDPRT",
+    "triangles": 168,
+    "size_mm": [
+      100.0,
+      98.0,
+      42.6
+    ],
+    "adjacency_flags": 0,
+    "sha256": "d5de8019dd86fb68c0f75e338d5cc26938250180cdd686af184d6860ca5aa1fa"
+  },
+  {
+    "file": "02_参考占位_不用于加工/JSL60_12_外形占位_非内部结构.STL",
+    "input": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\最新STL_20261106\\02_参考占位_不用于加工\\JSL60_12_外形占位_非内部结构.STL",
+    "source": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\电控盒与电源托座_20261022\\JSL60_12_外形占位_非内部结构.SLDPRT",
+    "triangles": 12,
+    "size_mm": [
+      120.0,
+      35.0,
+      24.0
+    ],
+    "adjacency_flags": 0,
+    "sha256": "95f3531d62bf68671775463e0baef15b883e4a544dce4fc8839c4c1a86eb9eaa"
+  },
+  {
+    "file": "01_结构件/滑台支架_新增四个M3直连通孔.STL",
+    "input": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\最新STL_20261106\\01_结构件\\滑台支架_新增四个M3直连通孔.STL",
+    "source": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\电控盒与电源托座_20261022\\滑台支架_新增四个M3直连通孔.SLDPRT",
+    "triangles": 4492,
+    "size_mm": [
+      185.0,
+      237.0,
+      50.0
+    ],
+    "adjacency_flags": 0,
+    "sha256": "6021b40eb4d65f83733dbb83999452a26fc01214fdbd3a13191481e23df5c627"
+  },
+  {
+    "file": "01_结构件/底板_215_侧舱及电源新孔.STL",
+    "input": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\最新STL_20261106\\01_结构件\\底板_215_侧舱及电源新孔.STL",
+    "source": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\侧下电控舱一体布局_20261024\\底板_215_侧舱及电源新孔.SLDPRT",
+    "triangles": 8898,
+    "size_mm": [
+      215.0,
+      215.0,
+      8.0
+    ],
+    "adjacency_flags": 0,
+    "sha256": "e41fe596377d397a568bace19d529c0ceff75435fc1c8613a0987adf857ad2f0"
+  },
+  {
+    "file": "01_结构件/龙门架_侧舱框_灯架左侧短槽.STL",
+    "input": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\最新STL_20261106\\01_结构件\\龙门架_侧舱框_灯架左侧短槽.STL",
+    "source": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\侧舱布局_灯架左置_20261024\\龙门架_侧舱框_灯架左侧短槽.SLDPRT",
+    "triangles": 3828,
+    "size_mm": [
+      210.0,
+      210.0,
+      178.0
+    ],
+    "adjacency_flags": 0,
+    "sha256": "bd9e0b0fc603d4bf04300145ad8ca4ed3bcddb22af42c8a3292bff10b274e258"
+  },
+  {
+    "file": "01_结构件/电源托座_带内穿绑带槽.STL",
+    "input": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\最新STL_20261106\\01_结构件\\电源托座_带内穿绑带槽.STL",
+    "source": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\紧凑布局_215x215_20261023\\电源托座_带内穿绑带槽.SLDPRT",
+    "triangles": 516,
+    "size_mm": [
+      160.0,
+      40.0,
+      9.0
+    ],
+    "adjacency_flags": 0,
+    "sha256": "d6fc85f0d75e5ef6eeaaad388cda988fe60dbee73a67d547b071cf6054a3ec03"
+  },
+  {
+    "file": "02_参考占位_不用于加工/电源内穿绑带_示意.STL",
+    "input": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\最新STL_20261106\\02_参考占位_不用于加工\\电源内穿绑带_示意.STL",
+    "source": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\紧凑布局_215x215_20261023\\电源内穿绑带_示意.SLDPRT",
+    "triangles": 32,
+    "size_mm": [
+      37.0,
+      30.5,
+      4.0
+    ],
+    "adjacency_flags": 0,
+    "sha256": "0896e2bda7ec0fb26a99936f859a09079ae8cf2a5d5f65668bb9c8e05a2660ca"
+  },
+  {
+    "file": "02_参考占位_不用于加工/摄像头板_80x80_厚1p6暂定_占位.STL",
+    "input": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\最新STL_20261106\\02_参考占位_不用于加工\\摄像头板_80x80_厚1p6暂定_占位.STL",
+    "source": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\侧舱布局_80mm摄像头板占位_20261024\\摄像头板_80x80_厚1p6暂定_占位.SLDPRT",
+    "triangles": 12,
+    "size_mm": [
+      80.0,
+      80.0,
+      1.6
+    ],
+    "adjacency_flags": 0,
+    "sha256": "091f926f647242a97c3b9dc54a8af4c01ca9f6beb054d25c2d6721a41c341652"
+  },
+  {
+    "file": "03_先打印螺纹试件/M3打印螺纹_双端试件_12x12x20.STL",
+    "input": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\主板盒_M3打印螺纹_减薄48mm_20261112\\STL\\M3打印螺纹_双端试件_12x12x20.STL",
+    "source": "D:\\Develop\\ESP32CODE\\DataTouch\\3D模型\\主板盒_M3打印螺纹_减薄48mm_20261112\\M3打印螺纹_双端试件_12x12x20.SLDPRT",
+    "triangles": 19384,
+    "size_mm": [
+      12.0,
+      12.0,
+      20.0
+    ],
+    "adjacency_flags": 0,
+    "sha256": "28cbf1f03b9c5a200946599dc5036c1e97fd5e08da4958962802bda24671d5a7"
+  }
+]

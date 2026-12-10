@@ -1,0 +1,5 @@
+﻿D:\Develop\ESP32CODE\DataTouch\3D模型\侧下电控舱一体布局_20261024\底板_215_侧舱及电源新孔.SLDPRT
+D:\Develop\ESP32CODE\DataTouch\3D模型\侧舱布局_灯架左置_20261024\龙门架_侧舱框_灯架左侧短槽.SLDPRT
+D:\Develop\ESP32CODE\DataTouch\3D模型\紧凑布局_215x215_20261023\电源托座_带内穿绑带槽.SLDPRT
+D:\Develop\ESP32CODE\DataTouch\3D模型\紧凑布局_215x215_20261023\电源内穿绑带_示意.SLDPRT
+D:\Develop\ESP32CODE\DataTouch\3D模型\侧舱布局_80mm摄像头板占位_20261024\摄像头板_80x80_厚1p6暂定_占位.SLDPRT

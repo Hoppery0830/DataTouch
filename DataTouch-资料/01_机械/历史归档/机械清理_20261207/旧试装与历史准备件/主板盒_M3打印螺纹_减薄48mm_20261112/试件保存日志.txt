@@ -1,0 +1,1 @@
+PART M3打印螺纹_双端试件_12x12x20 bodies=1 CHECK=0

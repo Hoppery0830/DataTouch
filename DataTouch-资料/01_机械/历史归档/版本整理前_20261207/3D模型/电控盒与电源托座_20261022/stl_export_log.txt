@@ -1,0 +1,12 @@
+EXPORTED 主板盒_竖式框架_126x132x53.STL bytes=65884 warning=0
+EXPORTED 主板盒_后盖与四柱.STL bytes=112684 warning=0
+EXPORTED 主板盒_前盖_开关窗与通风.STL bytes=48484 warning=0
+EXPORTED PCBv3_1_板框孔位占位.STL bytes=37484 warning=0
+EXPORTED U1_U5_用户高度包络.STL bytes=1284 warning=0
+EXPORTED 接口及插头_接线包络待实物校核.STL bytes=8484 warning=0
+EXPORTED JSL电源托座_160x40_底部穿带.STL bytes=20284 warning=0
+EXPORTED JSL60_12_外形占位_非内部结构.STL bytes=684 warning=0
+EXPORTED 电源可拆绑带_示意包络.STL bytes=1684 warning=0
+EXPORTED 底板_新增四个电控固定沉孔.STL bytes=742784 warning=0
+EXPORTED 滑台支架_新增四个M3直连通孔.STL bytes=224684 warning=0
+STL_EXPORT_FINISHED

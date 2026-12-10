@@ -1,0 +1,4 @@
+﻿D:\Develop\ESP32CODE\DataTouch\3D模型\主板盒_M3打印螺纹_减薄48mm_20261112\主板盒_框架42mm_M3打印螺纹.SLDPRT
+D:\Develop\ESP32CODE\DataTouch\3D模型\主板盒_M3打印螺纹_减薄48mm_20261112\主板盒_后盖_20mm四柱_M3打印螺纹.SLDPRT
+D:\Develop\ESP32CODE\DataTouch\3D模型\主板盒_M3打印螺纹_减薄48mm_20261112\主板盒_前盖_48mm版_通孔.SLDPRT
+D:\Develop\ESP32CODE\DataTouch\3D模型\主板盒_M3打印螺纹_减薄48mm_20261112\M3打印螺纹_双端试件_12x12x20.SLDPRT

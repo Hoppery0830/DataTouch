@@ -1,0 +1,222 @@
+[
+  {
+    "file": "03_STL打印与占位\\01_结构件\\yaw电机圆盘_传感器六孔适配_20261014.STL",
+    "triangles": 2736,
+    "size_mm": [
+      38.0,
+      37.9512,
+      6.0
+    ],
+    "nonmanifold_edges_at_0.0001mm": 0,
+    "sha256": "7312c36baa222f81e97018f8863af4effdfb5800dc87e16712ec1fa6390fd19c"
+  },
+  {
+    "file": "03_STL打印与占位\\01_结构件\\yaw电机法兰轴_重绘.STL",
+    "triangles": 2138,
+    "size_mm": [
+      20.1957,
+      20.1881,
+      18.0
+    ],
+    "nonmanifold_edges_at_0.0001mm": 0,
+    "sha256": "17b9fedf81aa402c11a0218c381dc3b5f20a0112fc1a9a5d9d88696ee0ac8b27"
+  },
+  {
+    "file": "03_STL打印与占位\\01_结构件\\主板盒_前盖_倒装左下开关窗_六竖槽.STL",
+    "triangles": 1364,
+    "size_mm": [
+      11.0,
+      5.4983,
+      5.5
+    ],
+    "nonmanifold_edges_at_0.0001mm": 0,
+    "sha256": "78a4d609a788822beed58f1d9e358d02a397d9e0f9e096f9ddba963a0c1b7721"
+  },
+  {
+    "file": "03_STL打印与占位\\01_结构件\\主板盒_后盖_20mm四柱_M3打印螺纹.STL",
+    "triangles": 40748,
+    "size_mm": [
+      126.0,
+      132.0,
+      23.0
+    ],
+    "nonmanifold_edges_at_0.0001mm": 0,
+    "sha256": "18264066d2ccd59aa3ff87d1a5da1e912a93991c72bd7e8fc1c4654d0da4cd84"
+  },
+  {
+    "file": "03_STL打印与占位\\01_结构件\\主板盒_框架42mm_M3打印螺纹.STL",
+    "triangles": 78212,
+    "size_mm": [
+      154.0,
+      132.0,
+      42.0
+    ],
+    "nonmanifold_edges_at_0.0001mm": 0,
+    "sha256": "e37125975b14f3e8f798086a36fda8e567e0b42462ff01bbe13406631f65db65"
+  },
+  {
+    "file": "03_STL打印与占位\\01_结构件\\底板_215_侧舱及电源新孔.STL",
+    "triangles": 8898,
+    "size_mm": [
+      215.0,
+      215.0,
+      8.0
+    ],
+    "nonmanifold_edges_at_0.0001mm": 0,
+    "sha256": "c52d1ab253bd4cb2fbb0c975ccb59bb1bdd9aadf3e31bbc272825a0204dc6e11"
+  },
+  {
+    "file": "03_STL打印与占位\\01_结构件\\滑台支架_新增四个M3直连通孔.STL",
+    "triangles": 4492,
+    "size_mm": [
+      185.0,
+      237.0,
+      50.0
+    ],
+    "nonmanifold_edges_at_0.0001mm": 0,
+    "sha256": "06a59544a65e1a01b76e72ceda5d7ebe839d70b6aa00e28fe72d1cfb22901921"
+  },
+  {
+    "file": "03_STL打印与占位\\01_结构件\\电源托座_带内穿绑带槽.STL",
+    "triangles": 516,
+    "size_mm": [
+      160.0,
+      40.0,
+      9.0
+    ],
+    "nonmanifold_edges_at_0.0001mm": 0,
+    "sha256": "a9cac7af95aed0c7de51493a58a6e7259ce8b8ff5ec28d6d28669ab87819aa52"
+  },
+  {
+    "file": "03_STL打印与占位\\01_结构件\\补光灯_固定吊耳_V2.STL",
+    "triangles": 1380,
+    "size_mm": [
+      46.0,
+      39.0,
+      40.0
+    ],
+    "nonmanifold_edges_at_0.0001mm": 0,
+    "sha256": "5d01c0c4c3b3851bb08d3a9f2293dcedaeed43b8947c2ff3532a3565578651ea"
+  },
+  {
+    "file": "03_STL打印与占位\\01_结构件\\补光灯_转动托架.STL",
+    "triangles": 812,
+    "size_mm": [
+      37.0,
+      11.0,
+      36.0
+    ],
+    "nonmanifold_edges_at_0.0001mm": 0,
+    "sha256": "c5b69f17a3991f543f2736b005058a9f8a0b267fe65061b6ffb5dff452610f22"
+  },
+  {
+    "file": "03_STL打印与占位\\01_结构件\\龙门架_侧舱框_灯架左侧短槽.STL",
+    "triangles": 3828,
+    "size_mm": [
+      210.0,
+      210.0,
+      178.0
+    ],
+    "nonmanifold_edges_at_0.0001mm": 0,
+    "sha256": "d905e64683ad0e736153fd2ebb8eea7584dcc66fe84192d1bd52d38f60ab19ee"
+  },
+  {
+    "file": "03_STL打印与占位\\02_参考占位_不用于加工\\JSL60_12_外形占位_非内部结构.STL",
+    "triangles": 12,
+    "size_mm": [
+      120.0,
+      35.0,
+      24.0
+    ],
+    "nonmanifold_edges_at_0.0001mm": 0,
+    "sha256": "e4bf8c7e6a255f8794071bf565f535ba91ff54c6f48b79156cfeef59051ce337"
+  },
+  {
+    "file": "03_STL打印与占位\\02_参考占位_不用于加工\\PCBv3_1_板框孔位占位.STL",
+    "triangles": 748,
+    "size_mm": [
+      100.0,
+      100.0,
+      1.6
+    ],
+    "nonmanifold_edges_at_0.0001mm": 0,
+    "sha256": "d32a6c1cb172e3359afa894a8ab8e39ee2a322b899becbf529b116e48d44e6ba"
+  },
+  {
+    "file": "03_STL打印与占位\\02_参考占位_不用于加工\\U1_U5_用户高度包络.STL",
+    "triangles": 24,
+    "size_mm": [
+      47.0,
+      96.0,
+      18.0
+    ],
+    "nonmanifold_edges_at_0.0001mm": 0,
+    "sha256": "d1daeda251a77c1c548ec0476ae080123250d79bb8f53561385823b1145df5a4"
+  },
+  {
+    "file": "03_STL打印与占位\\02_参考占位_不用于加工\\接口及插头_接线包络待实物校核.STL",
+    "triangles": 168,
+    "size_mm": [
+      100.0,
+      98.0,
+      42.6
+    ],
+    "nonmanifold_edges_at_0.0001mm": 0,
+    "sha256": "2127cf74de418cd0e0174cecf8fb05d58ae02a1b1e6c21eb338088631d2d4d9d"
+  },
+  {
+    "file": "03_STL打印与占位\\02_参考占位_不用于加工\\摄像头板_80x80_厚1p6暂定_占位.STL",
+    "triangles": 12,
+    "size_mm": [
+      80.0,
+      80.0,
+      1.6
+    ],
+    "nonmanifold_edges_at_0.0001mm": 0,
+    "sha256": "3974163bd8a01a54a04d55774b80064014a98e1c1cf83e041e369fa22df99c84"
+  },
+  {
+    "file": "03_STL打印与占位\\02_参考占位_不用于加工\\摄像头板_外形占位_厚度暂定.STL",
+    "triangles": 604,
+    "size_mm": [
+      25.0,
+      1.6,
+      20.0
+    ],
+    "nonmanifold_edges_at_0.0001mm": 0,
+    "sha256": "7ed4d4ae99b20600fff8d660ec08822b5c5b93a8c360a8d5982e59e0cd4c06e0"
+  },
+  {
+    "file": "03_STL打印与占位\\02_参考占位_不用于加工\\电源内穿绑带_示意.STL",
+    "triangles": 32,
+    "size_mm": [
+      37.0,
+      30.5,
+      4.0
+    ],
+    "nonmanifold_edges_at_0.0001mm": 0,
+    "sha256": "f22d81bf8592d719aa7e17b7a34b955725c5ca652aeb3928903781230fda8887"
+  },
+  {
+    "file": "03_STL打印与占位\\02_参考占位_不用于加工\\补光灯板_外形占位_厚度暂定.STL",
+    "triangles": 308,
+    "size_mm": [
+      25.0,
+      1.6,
+      30.0
+    ],
+    "nonmanifold_edges_at_0.0001mm": 0,
+    "sha256": "1d8d0db4e1d1b8fbe28eb8eb3a4e83f2ceb13ddb917dcc040c909e235110ad4d"
+  },
+  {
+    "file": "03_STL打印与占位\\03_先打印螺纹试件\\M3打印螺纹_双端试件_12x12x20.STL",
+    "triangles": 19384,
+    "size_mm": [
+      12.0,
+      12.0,
+      20.0
+    ],
+    "nonmanifold_edges_at_0.0001mm": 0,
+    "sha256": "28cbf1f03b9c5a200946599dc5036c1e97fd5e08da4958962802bda24671d5a7"
+  }
+]

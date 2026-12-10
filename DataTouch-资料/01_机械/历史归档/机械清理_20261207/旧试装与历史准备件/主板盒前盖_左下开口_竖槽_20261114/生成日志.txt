@@ -1,0 +1,4 @@
+PART 主板盒_前盖_左下开口_六竖槽 bodies=1 CHECK=0
+FRONT_REVISION_DONE
+EXPORTED 主板盒_前盖_左下开口_六竖槽.STL bytes=48484 warning=0
+STL_EXPORT_FINISHED

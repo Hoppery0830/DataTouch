@@ -1,0 +1,1 @@
+﻿computer_time,sensor_time_ms,elapsed_s,Fx_raw_N,Fy_raw_N,Fz_raw_N,Mx_raw_Nm,My_raw_Nm,Mz_raw_Nm,Fx_zero_N,Fy_zero_N,Fz_zero_N,Mx_zero_Nm,My_zero_Nm,Mz_zero_Nm,Ft_N,normal_force_N,mu_instant,mu_average,Fx_offset_N,Fy_offset_N,Fz_offset_N,Mx_offset_Nm,My_offset_Nm,Mz_offset_Nm,zero_revision,zero_source,mode,frame_count

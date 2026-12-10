@@ -1,0 +1,93 @@
+STM32F407ZGT6 六轴力传感器 + ADXL335 同窗口实时曲线
+
+一、这版程序做什么
+
+1. USART3 以 460800 bps 接收六轴力传感器，解析 Fx、Fy、Fz、Mx、My、Mz。
+2. ADC1 扫描 PC0、PC1、PC2，TIM2 每 0.1 ms 触发一次，三轴均为 10 kHz 采样。
+3. ADXL335 使用 DMA2 Stream0 循环采集，不需要 CPU 逐点等待 ADC。
+4. 每 100 组 ADXL335 数据形成一个 10 ms 数据块，向电脑输出一次三轴平均加速度和块内振动 RMS，因此实时曲线约 100 点/s。
+5. USART1 以 115200 bps 把两种传感器数据统一发送给电脑。
+6. Python 在同一个窗口显示三轴力、摩擦力、三轴力矩和 ADXL335 动态加速度；自动保存 CSV 和 PNG。
+
+二、接线
+
+ADXL335：
+
+VCC  -> STM32 3.3V
+GND  -> STM32 GND
+XOUT -> PC0
+YOUT -> PC1
+ZOUT -> PC2
+
+六轴传感器：
+
+红线 -> 按传感器铭牌接独立 12～24V 电源正极
+黑线 -> 电源负极
+黄/绿 RS485 线 -> RS485 转 TTL 模块的 A/B
+RS485 模块 GND -> STM32 GND，并与六轴电源负极共地
+
+你已经验证成功的这块自动收发模块，保持“模块 RX -> STM32 PC11”不变。
+若只使用传感器主动发送模式，PC11 是关键接收线；不要因为常规交叉接法再次改动已验证的接线。
+
+电脑 USB 转 TTL：
+
+STM32 PA9  -> USB-TTL RXD
+STM32 GND  -> USB-TTL GND
+PA10/USB-TTL TXD 当前实时绘图不需要，可不接。
+
+三、编译和下载
+
+1. 打开 MDK-ARM/SixAxis_ADXL335_Integrated.uvprojx。
+2. Rebuild，必须为 0 Error。
+3. 用 ST-Link 下载到 STM32F407ZGT6。
+4. 给 ADXL335、STM32、六轴传感器和 RS485 模块正确供电。
+5. 不要同时打开 SSCOM 和 Python，它们不能同时占用同一个 COM 口。
+
+四、运行 Python
+
+第一次安装依赖：
+
+py -m pip install pyserial matplotlib
+
+关闭 SSCOM 后，在 Python 文件所在文件夹运行：
+
+py SixAxis_ADXL335_realtime_plot.py
+
+如果 USB-TTL 不是 COM8，例如是 COM5：
+
+py SixAxis_ADXL335_realtime_plot.py --port COM5
+
+电脑端波特率保持 115200。六轴传感器的 460800 是 STM32 的 USART3 参数，不填到 Python 里。
+
+五、曲线与按键
+
+第一图：Fx、Fy、Fz，单位 N。
+第二图：Ft=sqrt(Fx^2+Fy^2)，并显示 μ=Ft/|Fz| 的平均值。
+第三图：Mx、My、Mz，单位 N·m。
+第四图：ADXL335 三轴动态分量和每 10 ms 块内振动 RMS，单位 mg。
+
+Z：六轴传感器无载时，使用最近 2 秒数据重新清零。
+R：恢复预置六轴零偏。
+M：重新开始统计平均摩擦系数。
+
+ADXL335 动态曲线使用连续高通算法，不要求实验开始时必须静止 1 秒或 2 秒。
+
+六、为什么不是把 ADXL335 的 10 kHz 原始数据全发出来
+
+电脑串口 115200 还要同时传输六轴数据。若把三轴 10 kHz 原始 ADC 全部转成文本发送，串口一定来不及并会丢帧。
+
+本整合工程适合：实时观察手指滑动、按压和织物摩擦时的变化。
+原来的 ADXL335 单独 10 kHz 采集工程适合：保存完整波形并做 5～500 Hz FFT。两套工程用途不同，均保留。
+
+七、输出协议
+
+六轴力：
+F,time_ms,Fx_mN,Fy_mN,Fz_mN,Mx_mNm,My_mNm,Mz_mNm,mode,frames
+
+ADXL335：
+A,time_ms,ax_mg,ay_mg,az_mg,vibration_rms_mg,blocks
+
+状态：
+S,time_ms,force_frames,crc_errors,uart_errors,ring_overflows,adxl_overruns,adc_errors
+
+状态行中的 adxl_overruns、adc_errors 正常应长期为 0。

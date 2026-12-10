@@ -1,0 +1,18 @@
+主板盒_框架42mm_M3打印螺纹 / M3x0p5_Front_8mm_1 type=SweepThread pitch=0.0005 depth=0.008 right=True
+主板盒_框架42mm_M3打印螺纹 / M3x0p5_Rear_8mm_1 type=SweepThread pitch=0.0005 depth=0.008 right=True
+主板盒_框架42mm_M3打印螺纹 / M3x0p5_Front_8mm_2 type=SweepThread pitch=0.0005 depth=0.008 right=True
+主板盒_框架42mm_M3打印螺纹 / M3x0p5_Rear_8mm_2 type=SweepThread pitch=0.0005 depth=0.008 right=True
+主板盒_框架42mm_M3打印螺纹 / M3x0p5_Front_8mm_3 type=SweepThread pitch=0.0005 depth=0.008 right=True
+主板盒_框架42mm_M3打印螺纹 / M3x0p5_Rear_8mm_3 type=SweepThread pitch=0.0005 depth=0.008 right=True
+主板盒_框架42mm_M3打印螺纹 / M3x0p5_Front_8mm_4 type=SweepThread pitch=0.0005 depth=0.008 right=True
+主板盒_框架42mm_M3打印螺纹 / M3x0p5_Rear_8mm_4 type=SweepThread pitch=0.0005 depth=0.008 right=True
+VERIFIED 主板盒_框架42mm_M3打印螺纹 threads=8
+主板盒_后盖_20mm四柱_M3打印螺纹 / PCB_M3x0p5_8mm_1 type=SweepThread pitch=0.0005 depth=0.008 right=True
+主板盒_后盖_20mm四柱_M3打印螺纹 / PCB_M3x0p5_8mm_2 type=SweepThread pitch=0.0005 depth=0.008 right=True
+主板盒_后盖_20mm四柱_M3打印螺纹 / PCB_M3x0p5_8mm_3 type=SweepThread pitch=0.0005 depth=0.008 right=True
+主板盒_后盖_20mm四柱_M3打印螺纹 / PCB_M3x0p5_8mm_4 type=SweepThread pitch=0.0005 depth=0.008 right=True
+VERIFIED 主板盒_后盖_20mm四柱_M3打印螺纹 threads=4
+M3打印螺纹_双端试件_12x12x20 / M3_Top_8mm type=SweepThread pitch=0.0005 depth=0.008 right=True
+M3打印螺纹_双端试件_12x12x20 / M3_Bottom_8mm type=SweepThread pitch=0.0005 depth=0.008 right=True
+VERIFIED M3打印螺纹_双端试件_12x12x20 threads=2
+ALL_THREADS_VERIFIED

@@ -1,0 +1,2 @@
+COPY_CONTEXT_FROZEN volume_before=3.3051293368666E-05 volume_after=3.3051293368666E-05
+DEPS 支架装配体修改版（1）;D:\Desktop\支架装配体修改版（1）.SLDASM

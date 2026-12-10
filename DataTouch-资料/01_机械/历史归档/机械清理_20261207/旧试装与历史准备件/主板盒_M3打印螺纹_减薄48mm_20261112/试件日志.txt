@@ -1,0 +1,14 @@
+DATA type=C:\ProgramData\SolidWorks\SOLIDWORKS 2025\thread profiles\Metric Tap.sldlfp size=M3x0.5 dia=0.0026 pitch=0.0005 depth=0.008 edge=True
+THREAD_BOUNDS M3_Top_8mm 0.0044293670625,0.00418638930147256,0.0116250000013656,0.0075706329375,0.00781361069852744,0.02
+THREAD M3_Top_8mm err=0 removed_mm3=8.352574246524
+DATA type=C:\ProgramData\SolidWorks\SOLIDWORKS 2025\thread profiles\Metric Tap.sldlfp size=M3x0.5 dia=0.0026 pitch=0.0005 depth=0.008 edge=True
+THREAD_BOUNDS M3_Bottom_8mm 0.0044293670625,0.00418638930147256,0,0.0075706329375,0.00781361069852744,0.00837499999863441
+THREAD M3_Bottom_8mm err=0 removed_mm3=8.35257424652491
+Exception calling "ThreadTrial" with "1" argument(s): "Save D:\Develop\ESP32CODE\DataTouch\3D模型\主板盒_M3打印螺纹_减薄48mm_20261
+112\M3打印螺纹_双端试件_12x12x20.SLDPRT 1"
+At D:\Develop\ESP32CODE\DataTouch\3D模型\主板盒_M3打印螺纹_减薄48mm_20261112\trial.ps1:4 char:1
++ [CompactBuild]::ThreadTrial('D:\Develop\ESP32CODE\DataTouch\3D模型\主板盒_ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : Exception
+ 

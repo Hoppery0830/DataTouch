@@ -1,0 +1,5 @@
+EXPORTED 主板盒_框架42mm_M3打印螺纹.STL bytes=3910684 warning=0
+EXPORTED 主板盒_后盖_20mm四柱_M3打印螺纹.STL bytes=2037484 warning=0
+EXPORTED 主板盒_前盖_48mm版_通孔.STL bytes=48484 warning=0
+EXPORTED M3打印螺纹_双端试件_12x12x20.STL bytes=969284 warning=0
+STL_EXPORT_FINISHED

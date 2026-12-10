@@ -1,0 +1,6 @@
+EXPORTED 底板_215_侧舱及电源新孔.STL bytes=444984 warning=0
+EXPORTED 龙门架_侧舱框_灯架左侧短槽.STL bytes=191484 warning=0
+EXPORTED 电源托座_带内穿绑带槽.STL bytes=25884 warning=0
+EXPORTED 电源内穿绑带_示意.STL bytes=1684 warning=0
+EXPORTED 摄像头板_80x80_厚1p6暂定_占位.STL bytes=684 warning=0
+STL_EXPORT_FINISHED

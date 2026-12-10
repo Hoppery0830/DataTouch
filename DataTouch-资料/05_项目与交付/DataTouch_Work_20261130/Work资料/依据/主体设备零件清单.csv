@@ -1,0 +1,16 @@
+﻿零件或总成,数量,类别,用途,SW2024文件,STEP文件
+3.1线,1,购件内部零件,传感器总成内部件，不单独采购或打印,零件3.1线_SW2024.SLDPRT,3.1线.step
+HKVL-36  下盖,1,购件内部零件,传感器总成内部件，不单独采购或打印,零件HKVL-36  下盖_SW2024.SLDPRT,HKVL-36  下盖.step
+HKVL-36  传感器装配体1,1,购件子装配,六轴力传感器总成；子零件仅用于表达总成,零件HKVL-36  传感器装配体1_SW2024.SLDASM,HKVL-36  传感器装配体1.step
+HKVL-36  工具端法兰,1,购件内部零件,传感器总成内部件，不单独采购或打印,零件HKVL-36  工具端法兰_SW2024.SLDPRT,HKVL-36  工具端法兰.step
+HKVL-36  弹性体,1,购件内部零件,传感器总成内部件，不单独采购或打印,零件HKVL-36  弹性体_SW2024.SLDPRT,HKVL-36  弹性体.step
+M5防水接头,1,购件内部零件,传感器总成内部件，不单独采购或打印,零件M5防水接头_SW2024.SLDPRT,M5防水接头.step
+ZDT_X42_L23Motor.STEP,1,购件模型,yaw 电机外形；使用实际电机,零件ZDT_X42_L23Motor.STEP_SW2024.SLDPRT,ZDT_X42_L23Motor.STEP.step
+ZTD滑台,2,购件模型,水平及竖直滑台，同一零件使用 2 次,零件ZTD滑台_SW2024.SLDPRT,ZTD滑台.step
+hexagon socket head cap screws gb_GB_FASTENER_SCREWS_HSHCS M3X8-C,3,标准件,传感器子装配内的 M3×8 螺钉；不代表全机紧固件总量,零件hexagon socket head cap screws gb_GB_FASTENER_SCREWS_HSHCS M3X8-C_SW2024.SLDPRT,hexagon socket head cap screws gb_GB_FASTENER_SCREWS_HSHCS M3X8-C.step
+yaw电机圆盘_传感器六孔适配_20261014,1,结构件,yaw 轴与传感器的六孔转接圆盘,零件yaw电机圆盘_传感器六孔适配_20261014_SW2024.SLDPRT,yaw电机圆盘_传感器六孔适配_20261014.step
+yaw电机支架,1,既有结构件,固定 yaw 电机；交付副本已断开历史外部关联,零件yaw电机支架_SW2024.SLDPRT,yaw电机支架.step
+yaw电机法兰轴_重绘,1,结构件,电机轴至圆盘的连接件；加工配合须核实,零件yaw电机法兰轴_重绘_SW2024.SLDPRT,yaw电机法兰轴_重绘.step
+手指支架1,1,既有结构件,触摸端支架；按模型与实物定位,零件手指支架1_SW2024.SLDPRT,手指支架1.step
+方块,1,既有结构件,既有连接组件；名称沿用原文件，装配位置见整机,零件方块_SW2024.SLDPRT,方块.step
+滑台支架_新增四个M3直连通孔,1,结构件,连接水平滑台与竖直滑台；保留原孔,电控盒与电源托座_20261022滑台支架_新增四个M3直连通孔_SW2024.SLDPRT,滑台支架_新增四个M3直连通孔.step

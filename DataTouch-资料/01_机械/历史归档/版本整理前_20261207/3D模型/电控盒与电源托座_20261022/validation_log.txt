@@ -1,0 +1,131 @@
+VALID 主板盒_竖式框架_126x132x53-1 0
+VALID 主板盒_后盖与四柱-1 0
+VALID 主板盒_前盖_开关窗与通风-1 0
+VALID JSL60_12_外形占位_非内部结构-1 0
+VALID 接口及插头_接线包络待实物校核-1 0
+VALID 接口及插头_接线包络待实物校核-1 0
+VALID 接口及插头_接线包络待实物校核-1 0
+VALID 接口及插头_接线包络待实物校核-1 0
+VALID 接口及插头_接线包络待实物校核-1 0
+VALID 接口及插头_接线包络待实物校核-1 0
+VALID 接口及插头_接线包络待实物校核-1 0
+VALID 接口及插头_接线包络待实物校核-1 0
+VALID 接口及插头_接线包络待实物校核-1 0
+VALID 接口及插头_接线包络待实物校核-1 0
+VALID 接口及插头_接线包络待实物校核-1 0
+VALID 接口及插头_接线包络待实物校核-1 0
+VALID 接口及插头_接线包络待实物校核-1 0
+VALID 接口及插头_接线包络待实物校核-1 0
+VALID U1_U5_用户高度包络-1 0
+VALID U1_U5_用户高度包络-1 0
+VALID PCBv3_1_板框孔位占位-1 0
+VALID JSL电源托座_160x40_底部穿带-1 0
+VALID 电源可拆绑带_示意包络-2 0
+VALID 电源可拆绑带_示意包络-1 0
+VALID 滑台支架_新增四个M3直连通孔-1 0
+VALID 底板_新增四个电控固定沉孔-1 0
+CLEAR 主板盒_竖式框架_126x132x53-1 / 主板盒_后盖与四柱-1 code=0
+CLEAR 主板盒_竖式框架_126x132x53-1 / 接口及插头_接线包络待实物校核-1 code=0
+CLEAR 主板盒_竖式框架_126x132x53-1 / 接口及插头_接线包络待实物校核-1 code=0
+CLEAR 主板盒_竖式框架_126x132x53-1 / 接口及插头_接线包络待实物校核-1 code=0
+CLEAR 主板盒_竖式框架_126x132x53-1 / 接口及插头_接线包络待实物校核-1 code=0
+CLEAR 主板盒_竖式框架_126x132x53-1 / 接口及插头_接线包络待实物校核-1 code=0
+CLEAR 主板盒_竖式框架_126x132x53-1 / 接口及插头_接线包络待实物校核-1 code=0
+CLEAR 主板盒_竖式框架_126x132x53-1 / 接口及插头_接线包络待实物校核-1 code=0
+CLEAR 主板盒_竖式框架_126x132x53-1 / 接口及插头_接线包络待实物校核-1 code=0
+CLEAR 主板盒_竖式框架_126x132x53-1 / 接口及插头_接线包络待实物校核-1 code=0
+CLEAR 主板盒_竖式框架_126x132x53-1 / 接口及插头_接线包络待实物校核-1 code=0
+CLEAR 主板盒_竖式框架_126x132x53-1 / 接口及插头_接线包络待实物校核-1 code=0
+CLEAR 主板盒_竖式框架_126x132x53-1 / 接口及插头_接线包络待实物校核-1 code=0
+CLEAR 主板盒_竖式框架_126x132x53-1 / 接口及插头_接线包络待实物校核-1 code=0
+CLEAR 主板盒_竖式框架_126x132x53-1 / 接口及插头_接线包络待实物校核-1 code=0
+CLEAR 主板盒_竖式框架_126x132x53-1 / U1_U5_用户高度包络-1 code=0
+CLEAR 主板盒_竖式框架_126x132x53-1 / U1_U5_用户高度包络-1 code=0
+CLEAR 主板盒_竖式框架_126x132x53-1 / PCBv3_1_板框孔位占位-1 code=0
+CLEAR 主板盒_后盖与四柱-1 / 接口及插头_接线包络待实物校核-1 code=0
+CLEAR 主板盒_后盖与四柱-1 / 接口及插头_接线包络待实物校核-1 code=0
+CLEAR 主板盒_后盖与四柱-1 / 接口及插头_接线包络待实物校核-1 code=0
+CLEAR 主板盒_后盖与四柱-1 / 接口及插头_接线包络待实物校核-1 code=0
+CLEAR 主板盒_后盖与四柱-1 / 接口及插头_接线包络待实物校核-1 code=0
+CLEAR 主板盒_后盖与四柱-1 / 接口及插头_接线包络待实物校核-1 code=0
+CLEAR 主板盒_后盖与四柱-1 / 接口及插头_接线包络待实物校核-1 code=0
+CLEAR JSL60_12_外形占位_非内部结构-1 / JSL电源托座_160x40_底部穿带-1 code=0
+CLEAR JSL60_12_外形占位_非内部结构-1 / 电源可拆绑带_示意包络-2 code=0
+CLEAR JSL60_12_外形占位_非内部结构-1 / 电源可拆绑带_示意包络-1 code=0
+CLEAR JSL电源托座_160x40_底部穿带-1 / 电源可拆绑带_示意包络-2 code=0
+CLEAR JSL电源托座_160x40_底部穿带-1 / 电源可拆绑带_示意包络-1 code=0
+CLEAR ZTD滑台-2 / 滑台支架_新增四个M3直连通孔-1 code=0
+CLEAR ZTD滑台-2 / 滑台支架_新增四个M3直连通孔-1 code=0
+CLEAR ZTD滑台-2 / 滑台支架_新增四个M3直连通孔-1 code=0
+CLEAR ZTD滑台-2 / 滑台支架_新增四个M3直连通孔-1 code=0
+CLEAR ZTD滑台-2 / 滑台支架_新增四个M3直连通孔-1 code=0
+CLEAR ZTD滑台-2 / 滑台支架_新增四个M3直连通孔-1 code=0
+CLEAR ZTD滑台-2 / 滑台支架_新增四个M3直连通孔-1 code=0
+CLEAR ZTD滑台-2 / 滑台支架_新增四个M3直连通孔-1 code=0
+CLEAR ZTD滑台-2 / 滑台支架_新增四个M3直连通孔-1 code=0
+CLEAR 方块-1 / 滑台支架_新增四个M3直连通孔-1 code=0
+CLEAR 方块-1 / 滑台支架_新增四个M3直连通孔-1 code=0
+CLEAR 手指支架1-1 / 滑台支架_新增四个M3直连通孔-1 code=0
+CLEAR yaw电机支架-1 / 滑台支架_新增四个M3直连通孔-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZTD滑台-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZTD滑台-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZTD滑台-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZTD滑台-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZTD滑台-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZTD滑台-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZTD滑台-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZTD滑台-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZTD滑台-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZTD滑台-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / HKVL-36  传感器装配体1-8/HKVL-36  弹性体-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / HKVL-36  传感器装配体1-8/3.1线-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / HKVL-36  传感器装配体1-8/hexagon socket head cap screws gb_GB_FASTENER_SCREWS_HSHCS M3X8-C-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / HKVL-36  传感器装配体1-8/HKVL-36  工具端法兰-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / HKVL-36  传感器装配体1-8/HKVL-36  下盖-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / HKVL-36  传感器装配体1-8/M5防水接头-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / HKVL-36  传感器装配体1-8/hexagon socket head cap screws gb_GB_FASTENER_SCREWS_HSHCS M3X8-C-2 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / HKVL-36  传感器装配体1-8/hexagon socket head cap screws gb_GB_FASTENER_SCREWS_HSHCS M3X8-C-3 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / yaw电机圆盘_传感器六孔适配_20261014-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / 摄像头板_外形占位_厚度暂定-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / ZDT_X42_L23Motor.STEP-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / yaw电机法兰轴_重绘-1 code=0
+CLEAR 滑台支架_新增四个M3直连通孔-1 / 龙门架_补光灯孔右移5mm-1 code=0
+RESULT validBodies=26 candidates=89 collisions=0 failed=0 total_mm3=0
+BASE_D8x4p5_COUNTERBORES=18
+BASE_M3_D6p5x3p5_COUNTERBORES=8
+STEP 主板盒_竖式框架_126x132x53.SLDPRT
+STEP 主板盒_后盖与四柱.SLDPRT
+STEP 主板盒_前盖_开关窗与通风.SLDPRT
+STEP PCBv3_1_板框孔位占位.SLDPRT
+STEP U1_U5_用户高度包络.SLDPRT
+STEP 接口及插头_接线包络待实物校核.SLDPRT
+STEP JSL电源托座_160x40_底部穿带.SLDPRT
+STEP JSL60_12_外形占位_非内部结构.SLDPRT
+STEP 电源可拆绑带_示意包络.SLDPRT
+STEP 底板_新增四个电控固定沉孔.SLDPRT
+STEP 滑台支架_新增四个M3直连通孔.SLDPRT
+PACK_STATUS 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+FINISHED

@@ -1,0 +1,35 @@
+PART 底板_新增四个电控固定沉孔 bodies=1 CHECK=0
+PART 滑台支架_新增四个M3直连通孔 bodies=1 CHECK=0
+MATE 重合1 0
+MATE 重合2 0
+MATE 重合3 0
+MATE 距离4 0
+MATE 重合9 0
+MATE 重合11 0
+MATE 重合12 0
+MATE 重合13 0
+MATE 重合14 0
+MATE 重合16 0
+MATE 同心1 0
+MATE 重合17 0
+MATE 重合18 0
+MATE 同心2 0
+MATE 同心3 0
+MATE 重合19 0
+MATE 距离6 0
+MATE 距离5 0
+MATE 同心10 0
+MATE 重合24 0
+MATE 重合25 0
+MATE 重合26 0
+MATE 锁定1 0
+MATE 支架_法兰轴_四孔对齐锁定 0
+MATE 传感器_支架_六孔对齐锁定 0
+MATE 灯架与横梁_右移5mm固定 0
+MATE 灯板贴合托架 0
+MATE 灯板安装孔_同心定位 0
+MATE 灯板侧边_平行防转 0
+MATE 灯架转轴_同心可旋转 0
+MATE 轴向定位_右侧间隙0p5mm 0
+MATE 向内调角_限制0至60度 0
+SLIDER_MOUNT_DONE

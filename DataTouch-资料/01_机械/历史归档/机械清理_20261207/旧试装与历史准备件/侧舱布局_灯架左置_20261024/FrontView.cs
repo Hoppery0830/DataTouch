@@ -1,0 +1,5 @@
+using System;using System.IO;using System.Runtime.InteropServices;using SolidWorks.Interop.sldworks;using SolidWorks.Interop.swconst;
+public class FrontView{public static void Run(string dir){var sw=(ISldWorks)Marshal.GetActiveObject("SldWorks.Application");var d=(IModelDoc2)sw.GetOpenDocumentByName(Path.Combine(dir,"整机_侧下电控舱_灯架左置.SLDASM"));int e=0,w=0;sw.ActivateDoc3(d.GetTitle(),false,0,ref e);d.ClearSelection2(true);d.SetUserPreferenceToggle((int)swUserPreferenceToggle_e.swDisplayAnnotations,false);d.SetUserPreferenceToggle((int)swUserPreferenceToggle_e.swViewDisplayHideAllTypes,true);var view=(IModelView)d.ActiveView;var mu=(IMathUtility)sw.GetMathUtility();view.Orientation3=(MathTransform)mu.CreateTransform(new double[]{0,.196116135,-.980580676,0,.980580676,.196116135,1,0,0,0,0,0,1,0,0,0});d.ViewZoomtofit2();d.GraphicsRedraw2();d.SaveBMP(Path.Combine(dir,"灯架左置_正面查看.bmp"),1600,1400);if(!d.Save3(1,ref e,ref w))throw new Exception("Save");Console.WriteLine("SIDE_VIEWS_DONE");}}
+
+
+

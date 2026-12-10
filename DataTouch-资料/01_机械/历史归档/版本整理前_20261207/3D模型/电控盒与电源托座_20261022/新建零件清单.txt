@@ -1,0 +1,11 @@
+D:\Develop\ESP32CODE\DataTouch\3D模型\电控盒与电源托座_20261022\主板盒_竖式框架_126x132x53.SLDPRT
+D:\Develop\ESP32CODE\DataTouch\3D模型\电控盒与电源托座_20261022\主板盒_后盖与四柱.SLDPRT
+D:\Develop\ESP32CODE\DataTouch\3D模型\电控盒与电源托座_20261022\主板盒_前盖_开关窗与通风.SLDPRT
+D:\Develop\ESP32CODE\DataTouch\3D模型\电控盒与电源托座_20261022\PCBv3_1_板框孔位占位.SLDPRT
+D:\Develop\ESP32CODE\DataTouch\3D模型\电控盒与电源托座_20261022\U1_U5_用户高度包络.SLDPRT
+D:\Develop\ESP32CODE\DataTouch\3D模型\电控盒与电源托座_20261022\接口及插头_接线包络待实物校核.SLDPRT
+D:\Develop\ESP32CODE\DataTouch\3D模型\电控盒与电源托座_20261022\JSL电源托座_160x40_底部穿带.SLDPRT
+D:\Develop\ESP32CODE\DataTouch\3D模型\电控盒与电源托座_20261022\JSL60_12_外形占位_非内部结构.SLDPRT
+D:\Develop\ESP32CODE\DataTouch\3D模型\电控盒与电源托座_20261022\电源可拆绑带_示意包络.SLDPRT
+D:\Develop\ESP32CODE\DataTouch\3D模型\电控盒与电源托座_20261022\底板_新增四个电控固定沉孔.SLDPRT
+D:\Develop\ESP32CODE\DataTouch\3D模型\电控盒与电源托座_20261022\滑台支架_新增四个M3直连通孔.SLDPRT

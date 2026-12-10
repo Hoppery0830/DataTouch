@@ -1,0 +1,47 @@
+HISTORICAL_BROKEN_REFERENCE_VERIFIED D:\Desktop\支架装配体修改版（1）.SLDASM
+ALL_NATIVE_2024_LOCAL_REFERENCES_OK count=32
+FULL_STEP_OK
+STEP 主板盒_前盖_倒装左下开关窗_六竖槽.step
+STEP 主板盒_后盖_20mm四柱_M3打印螺纹.step
+STEP 主板盒_框架42mm_M3打印螺纹.step
+STEP 底板_215_侧舱及电源新孔.step
+STEP 摄像头板_80x80_厚1p6暂定_占位.step
+STEP 龙门架_侧舱框_灯架左侧短槽.step
+STEP JSL60_12_外形占位_非内部结构.step
+STEP PCBv3_1_板框孔位占位.step
+STEP U1_U5_用户高度包络.step
+STEP 接口及插头_接线包络待实物校核.step
+STEP 滑台支架_新增四个M3直连通孔.step
+STEP 电源内穿绑带_示意.step
+STEP 电源托座_带内穿绑带槽.step
+STEP 摄像头板_外形占位_厚度暂定.step
+STEP 补光灯_固定吊耳_V2.step
+STEP 补光灯_转动托架.step
+STEP 补光灯板_外形占位_厚度暂定.step
+STEP 3.1线.step
+STEP HKVL-36  下盖.step
+STEP HKVL-36  传感器装配体1.step
+STEP HKVL-36  工具端法兰.step
+STEP HKVL-36  弹性体.step
+STEP M5防水接头.step
+STEP ZDT_X42_L23Motor.STEP.step
+STEP ZTD滑台.step
+STEP hexagon socket head cap screws gb_GB_FASTENER_SCREWS_HSHCS M3X8-C.step
+STEP yaw电机圆盘_传感器六孔适配_20261014.step
+STEP yaw电机支架.step
+STEP yaw电机法兰轴_重绘.step
+STEP 手指支架1.step
+STEP 方块.step
+STL 01_结构件/yaw电机圆盘_传感器六孔适配_20261014.STL
+STL 01_结构件/yaw电机法兰轴_重绘.STL
+STL 01_结构件/补光灯_固定吊耳_V2.STL
+STL 01_结构件/补光灯_转动托架.STL
+STL 02_参考占位_不用于加工/补光灯板_外形占位_厚度暂定.STL
+STL 02_参考占位_不用于加工/摄像头板_外形占位_厚度暂定.STL
+STL 01_结构件/主板盒_框架42mm_M3打印螺纹.STL
+STL 01_结构件/主板盒_后盖_20mm四柱_M3打印螺纹.STL
+STL 01_结构件/主板盒_前盖_倒装左下开关窗_六竖槽.STL
+STL 02_参考占位_不用于加工/PCBv3_1_板框孔位占位.STL
+STL 02_参考占位_不用于加工/U1_U5_用户高度包络.STL
+STL 02_参考占位_不用于加工/接口及插头_接线包络待实物校核.STL
+STL 02_参考占位_不用于加工/JSL60_12_外形占位_非内部结构.STL
