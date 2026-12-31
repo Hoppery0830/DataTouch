@@ -1,0 +1,93 @@
+<!doctype html><meta charset=utf-8><title>DataTouch · 正面自动换料</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#edf3f8;color:#142e48;font:16px "Microsoft YaHei",sans-serif}canvas{display:block;touch-action:none}header,footer,aside{position:fixed;left:4%;right:4%;pointer-events:none}header{top:4%}b{color:#13796f;letter-spacing:2px;font-size:14px}h2{margin:6px 0;font-size:26px}aside{top:3%;font-size:13px;text-align:right;font-size:14px}footer{bottom:4%;background:#fffE;padding:14px 22px;border-radius:14px;box-shadow:0 6px 24px #1e395119}button,input{pointer-events:auto;cursor:pointer}button{border:0;background:#dce8f1;color:#183952;padding:6px 7px;border-radius:7px;font:inherit;margin:3px}button.sel,#play{background:#155d78;color:white}input{width:40%;accent-color:#148478;vertical-align:middle}#read{float:right;color:#16685c;font-weight:bold}.movie button,.movie input,.movie aside{display:none}.movie footer{font-size:18px}small{color:#637786}</style>
+<header><b>DATATOUCH　 /　 V16　　双轴承送料叉 · 可调电机座</b><h2 id=title></h2><small id=cap></small></header><aside id=views></aside><footer><span id=read></span><span id=info></span><div><button id=play>暂停</button><input type=range min=0 max=2800 step=1 value=0 id=bar><button onclick="if(mode==6||mode==7)mode=0;seek(0)">换布</button><button onclick="if(mode==6||mode==7)mode=0;seek(5)">对位</button><button onclick="if(mode==6||mode==7)mode=0;seek(12)">测量</button><button onclick="if(mode==6||mode==7)mode=0;seek(21.6)">取料</button><button onclick="limit()">前端极限</button></div></footer>
+<script>LIBRARY</script><script>
+const T=THREE,r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}),s=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,5000),V=T.Vector3;
+document.body.append(r.domElement);r.setClearColor(0xedf3f8);cam.up.set(0,0,1)
+s.add(new T.HemisphereLight(0xffffff,0xa4baca,1.85))
+for(let p of [[-5,-3,9,2.1],[4,2,4,1.15]]){let l=new T.DirectionalLight(0xffffff,p[3]);l.position.set(...p);s.add(l)}
+let all=[],G=new T.Group();s.add(G)
+for(let [g,n,k,v,f] of DATASET){
+let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.setIndex(f);geo.computeVertexNormals()
+let o=new T.Mesh(geo,new T.MeshStandardMaterial({color:'#'+k,metalness:.21,roughness:.55,side:T.DoubleSide}))
+if(v.length<35000)o.add(new T.LineSegments(new T.EdgesGeometry(geo,30),new T.LineBasicMaterial({color:0x102c45,transparent:true,opacity:.31})))
+G.add(o);all.push({o,g,n})}
+function path3(points,color){
+let o=new T.Line(new T.BufferGeometry().setFromPoints(points.map(([x,z])=>new V(x,-94,z))),new T.LineBasicMaterial({color,depthTest:false,transparent:true}));o.renderOrder=5;s.add(o);return o}
+let guideLine=path3([[-367,137],[45,137],[45,129]],0x74ffe0),camLine=path3([[-10,145],[10,153]],0xffcf5b)
+let contact=false
+function limit(){mode=11;az=el=0;zoom=1;seek(0);contact=true;draw()}
+let mark=new T.Mesh(new T.CylinderGeometry(1.2,1.2,.3,24),new T.MeshBasicMaterial({color:0x273c56}));mark.rotation.x=Math.PI/2;s.add(mark)
+let mode=0,t=0,run=true,zoom=1,az=0,el=0,last=0
+const labels=['自动镜头','整机','拆盖','交接','双槽','Yaw','分解','磁座','行程','电机','后挡','前挡']
+labels.forEach((n,i)=>{let a=document.createElement('button');views.append(a);a.innerText=n;a.onclick=()=>{contact=false;mode=i;if(i==6||i==7)seek(5);if(i==9)seek(3);if(i==10)seek(7.8);if(i==11)seek(0);az=el=0;zoom=1;draw()}})
+function seek(a){contact=false;run=false;t=a;draw()}
+function draw(){
+let b=Math.min(t,28-t),e=x=>.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,x)))
+let u=contact?410:408*(1-e((b-1.5)/3.4)),q=u+20-(t<14?20:19)*e((b-5)/2.65)+(t<14?e((b-8)/.7):0),h=Math.min(8,q*.4),z=Math.max(0,h-5)
+mark.position.set(90+6*Math.cos(q*Math.PI/20),-135+6*Math.sin(q*Math.PI/20),156.18)
+let yaw=30*e((t-10)/2)-60*e((t-12)/4)+30*e((t-16)/2),drop=10.89800255*e((b-8.8)/1.15)
+let m=mode||(b<.85?1:b<1.52?11:b<3.3?(t<14?9:8):b<4.8?2:b<6.3?4:b<7?3:b<8.8?(t<14?10:3):5)
+let [X,Y,Z,w,a,j]=[null,[-216,0,121,710,-2.33,.48],[-134-q*.25,0,113,563+q*.14,-1.94,.76],[-53,0,132,181,-1.85,.125],[15-u,-83,144,97,-1.57,.001],[-50,0,154,244,-2.06,b<10?.46: .46+.58*e((b-10)/1.7)],[-155,0,75,586,-1.96,.72],[-53,0,152,164,-.98,.84],[-137-q*.25,35,142,406+q*.29,-1.62,.82],[69,-133,115,178,-2.04,.48],[87,102,180,60,1.59,.27],[-350,102,180,63,1.54,.28]][m]
+mark.visible=[1,2,9].includes(m)
+guideLine.visible=camLine.visible=m==4;camLine.position.x=-q;let A=a+az,J=Math.max(-1.5,Math.min(1.56,j+el)),C=new V(X,Y,Z),H=w/zoom/2,L=H*innerWidth/innerHeight
+Object.assign(cam,{left:-L,right:L,top:H,bottom:-H});cam.updateProjectionMatrix();cam.position.set(Math.cos(A)*Math.cos(J),Math.sin(A)*Math.cos(J),Math.sin(J)).multiplyScalar(1500).add(C);cam.lookAt(C)
+for(let {o,g,n} of all){
+let shell=['walls','skin','roof','hinge','pcb','optics'].includes(g)
+o.visible=m==1||!shell
+if((m==3||m==4)&&['floor','adapter','original','mid','fixed','rail','tip'].includes(g))o.visible=m==4&&n=='Track-1'
+if((m==3||m==4)&&/Clamp|^Tab$|Grip|Up|Runner/.test(n))o.visible=false
+if(m==3&&['spring','drive'].includes(g))o.visible=false
+if(m==3&&/SideBeam-1|Roller|Axle|Pad|Collar/.test(n))o.visible=false
+if(m==4&&(['tray','force','yaw','cup','pin','plate','coil'].includes(g)||(/SideBeam|Roller|Axle|Saddle|Cam|Stop|Pad|Riser|Bracket|Preload|Collar|SpringSeat/.test(n)&&!n.includes('-'))))o.visible=false
+if(m==4)o.visible=n.startsWith('Roller-1_1')||['Track-1','Cam-1','Roller-1_1','Axle-1_1','Monofork','GuidePin-1'].includes(n)
+if(m==5&&n.startsWith('Inner'))o.visible=false
+if(m==5&&['floor','adapter','mid','fixed','drive','spring'].includes(g))o.visible=false
+let rot=(['tray','plate','pin','cup','coil','force'].includes(g)||['Table_R2_58','Table_R2_59'].includes(n))?yaw*Math.PI/180:0
+o.rotation.z=rot
+o.position.set(g=='drive'?-q:g=='mid'?-q/2:g=='tray'||g=='fork'?-u:0,0,g=='tray'?z:g=='fork'?h:0)
+if(rot){o.position.x=-52.95*(1-Math.cos(rot))-.05*Math.sin(rot);o.position.y=-.05*(1-Math.cos(rot))+52.95*Math.sin(rot)}
+if(g=='tip')o.position.z=-drop
+if(m==6){
+o.visible=g=='fork'||/^(Cam|Track|MGN12|Tie)/.test(n)
+o.position.set(0,0,0)
+if(n=='Tie'||n.startsWith('Cam'))o.position.z=64
+if(/^(MGN12)/.test(n))o.position.y=n.includes('-')?-70:70
+if(n.startsWith('Track'))o.position.z=-38
+if(/GuidePin|Roller|Axle/.test(n))o.position.y=n.includes('-')?-14:14
+}
+if(m==7){
+o.visible=g=='plate'||g=='pin'||n.startsWith('Keeper')
+o.rotation.z=0;o.position.set(0,0,n.startsWith('PM')?12:n.startsWith('Keeper')?29:0)
+}
+if(m==8){
+o.visible=g=='fork'||g=='tray'||/^(MGN12|Cam|Tie)/.test(n)
+if(n=='Cam-1')o.visible=false
+}
+if(m==9)o.visible=/^(Tension|ZDT|X35|Pulley|Motor|Belt|Grip|Clamp|Up|Cam-1|MGN12C_Block-1)/.test(n)
+if(m==10||m==11)o.visible=/^(Rear|Front|Striker|Cam1|Track1|MGN12_Rail1|MGN12C_Block1)/.test(n)
+if(n=='Monofork'){o.material.transparent=true;o.material.opacity=m==3?.22:1}
+if(g=='spring'){o.scale.x=(18+h*2.5)/18;o.position.set(150*(o.scale.x-1)-q,0,0)}
+if(n.startsWith('Cam')){o.material.transparent=true;o.material.opacity=m==4?.48:1;}if(g=='coil'){o.material.emissive.setHex(h<.01?0xbb4200:0)}
+}
+let name=b<1.5?'正面换布':b<4.85?(t<14?'水平送入':'向正面退出'):b<5?'交接位置':b<7.7?(t<14?(h>5?'沿竖槽下降':'样框落座 · 托叉继续让位'):(h<5?'托叉接近样框':'双侧同步抬起 · 克服磁吸')):b<8.8?(t<14?'永磁压紧 · 托叉脱离':'探头已复位'):b<10?(t<14?'探头下降至织物表面':'回零完成 · 探头抬起'):t<=12?'Yaw 正向测量':t<=16?'Yaw 反向测量':'Yaw 回零'
+document.querySelector('h2').innerText=m==9?'X35S V2.0  /  35-40 闭环步进':m==10?(q<.001?'后挡接触 · 建立零点':q<=1&&t>8?'回退 1 mm · 解除顶紧':'后挡 · 低速接近'):m==11?(contact?'前挡极限 · 静态验证':'前挡 · 正常出料留隙'):m==8?'后置滑块行程':m==7?'双永磁铁 · 测量座分解':m==6?'斜槽移动板与机架侧板':name
+cap.innerText=['','正面出料  /  导轨和滑块均留在机内','拆盖视角  /  侧置同步带与固定导轨','交接特写  /  托叉半透明，隐去驱动机构','上方斜槽驱动滚轮  /  下方 L 槽约束后端导向销','探头与样框  /  ±30° 演示，未模拟织物压缩','银色固定轨 · 橙色滑块  /  绿色为带 L 槽的机架侧板','上层导磁片  /  红色永磁铁  /  绿色一体磁座','橙色滑块沿银色固定轨平移  /  已隐藏近侧驱动板','底板支座与长圆孔  /  电机轴伸待核','一体撞耳  /  M5 调节螺钉与锁紧螺母','正常到位提前 2 mm  /  机械挡块只作越程兜底'][m]
+info.innerText='平移 '+u.toFixed(0)+' mm　托叉升程 '+h.toFixed(1)+' mm　托面间隙 '+Math.max(0,5-h).toFixed(1)+' mm'
+read.innerText='探头下移 '+drop.toFixed(1)+' mm　　Yaw '+(yaw>0?'+':'')+yaw.toFixed(1)+'°'
+if(m==6){info.innerText='上层为带斜槽的移动板　中间为一体托叉';read.innerText='MGN12C　/　固定轨长 485 mm'};if(m==7){info.innerText='试装尺寸  Ø6 × 2 mm　两处对称布置';read.innerText='落座气隙 0.5 mm　吸力待测'}if(m==8){info.innerText='驱动行程 '+q.toFixed(1)+' / 430 mm';read.innerText='距轨前端 '+(439.95-q).toFixed(2)+' mm　距轨后端 '+(9.95+q).toFixed(2)+' mm'}if(m>=10){info.innerText='滑板坐标 '+q.toFixed(2)+' mm';read.innerText=(m==10?'后挡间隙 '+q.toFixed(2):'前挡间隙 '+(430-q).toFixed(2))+' mm'}bar.value=t*100;play.innerText=run?'暂停':'播放';[...views.children].forEach((a,i)=>a.className=i==mode?'sel':'')
+r.render(s,cam)}
+function resize(){r.setSize(innerWidth,innerHeight);draw()}onresize=resize;resize()
+bar.oninput=()=>{if(mode==6||mode==7)mode=0;seek(bar.value/100)};play.onclick=()=>{contact=false;if(mode==6||mode==7)mode=0;run=!run;draw()}
+r.domElement.onpointermove=e=>{if(e.buttons){az-=e.movementX*.008;el+=e.movementY*.008;draw()}}
+onwheel=e=>{zoom=Math.min(7,Math.max(.45,zoom*Math.exp(-e.deltaY*.001)));draw()}
+function tick(a){if(run&&a-last>32){t=(t+Math.min(100,a-last)/1000)%28;last=a;draw()}requestAnimationFrame(tick)}requestAnimationFrame(tick)
+</script>
+
+
+
+
+
+
+
+

@@ -1,0 +1,32 @@
+4301 positions, stroke/slot/guide/stop constraints OK
+scan 218
+home 218
+load 218
+zero 218
+Axle1_0 1 True
+Bottom 1 True
+Cam-1 1 True
+Cam1 1 True
+Carrier_hooks 1 True
+Clamp 1 True
+FrontStopBase 1 True
+Grip 1 True
+GuidePin1 1 True
+IdlerAxle 1 True
+IdlerFoot 1 True
+Keeper0 1 True
+Left 1 True
+Locator-12 1 True
+Locator12 1 True
+Monofork 1 True
+MotorBracket 1 True
+MotorStand 1 True
+RearStopBase 1 True
+Right 1 True
+Snap_cover 1 True
+Table_Carrier 1 True
+Table_Insulator0 1 True
+Table_Skid0 1 True
+Tie 1 True
+Track-1 1 True
+Track1 1 True

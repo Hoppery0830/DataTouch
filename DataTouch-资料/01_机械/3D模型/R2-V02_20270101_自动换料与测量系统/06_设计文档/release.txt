@@ -1,0 +1,63 @@
+tip descent 10.898002547840377
+gap 0.5 boss 0.30000000000001137
+gap 0.5 boss 0.30000000000001137
+count 218 218
+gap 0 Pulley20_-365 430.4325
+gap 0 Pulley20_90 1.728
+gap 1 Pulley20_-365 429.4335
+gap 1 Pulley20_90 2.7086
+gap 428 Pulley20_-365 4.2
+gap 428 Pulley20_90 426.4364
+gap 430 Pulley20_-365 2.2392
+gap 430 Pulley20_90 428.4343
+tension-setup -1 [('Grip', 0.751, 0.0), ('Clamp', 2.8, 0.0), ('ClampScrew', 2.302, 0.0)]
+tension-setup 0 [('Grip', 1.728, 0.0), ('Clamp', 3.619, 0.0), ('ClampScrew', 3.151, 0.0)]
+tension-setup 1 [('Grip', 2.709, 0.0), ('Clamp', 4.463, 0.0), ('ClampScrew', 4.05, 0.0)]
+tension-setup 2 [('Grip', 3.692, 0.0), ('Clamp', 5.327, 0.0), ('ClampScrew', 4.977, 0.0)]
+checked 0 0 0
+checked 1 0 0
+checked 4 0 0
+checked 7.5 0 0
+checked 12 0 0
+checked 12.5 0 0
+checked 16 0 0
+checked 20 0 0
+checked 22 0 0
+checked 25 0 0
+checked 30 0 0
+checked 35 0 0
+checked 36 0 0
+checked 38 0 0
+checked 40 0 0
+checked 45 0 0
+checked 50 0 0
+checked 65 0 0
+checked 84 0 0
+checked 98 0 0
+checked 144 0 0
+checked 200 0 0
+checked 240 0 0
+checked 300 0 0
+checked 325 0 0
+checked 375 0 0
+checked 390 0 0
+checked 410 0 0
+checked 420 0 0
+checked 428 0 0
+checked 430 0 0
+checked 1 0 0.25
+checked 1 0 0.5
+checked 1 0 0.75
+checked 1 0 1
+checked 1 -30 1
+checked 1 -25 1
+checked 1 -20 1
+checked 1 -15 1
+checked 1 -10 1
+checked 1 -5 1
+checked 1 5 1
+checked 1 10 1
+checked 1 15 1
+checked 1 20 1
+checked 1 25 1
+checked 1 30 1
